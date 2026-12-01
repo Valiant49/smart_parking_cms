@@ -14,3 +14,15 @@
 6. Terminal 1 (web/): tailwind watch:css
 7. Terminal 2 (web/): php -S localhost:8000 -t public public/index.php
 8. Open http://localhost:8000 in a browser
+
+## Device inventory
+
+Open `/devices` to view and filter devices stored in `device_management`, or add and edit device details in popups. API-key values are never displayed on the page.
+
+This page manages database records only. Live device status, heartbeats, and Arduino communication require the device API endpoints and firmware integration to be implemented.
+
+## Database upgrade
+
+For an existing database, back it up and apply `database/archive_managed_tables_migration.sql` once to add archival support. New installations should use the updated `database/smart_parking_schema.sql`.
+
+The Devices, Vehicles, RFID Cards, Parking Slots, and Users pages list non-archived records. Archive actions retain rows and relationships; RFID card-to-vehicle and slot-to-sensor assignments are unique among active records.

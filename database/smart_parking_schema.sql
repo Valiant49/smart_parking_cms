@@ -21,7 +21,9 @@ CREATE TABLE users (
   status         ENUM('active','inactive') NOT NULL DEFAULT 'active',
   last_login_at  DATETIME NULL,
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  archived_at    DATETIME NULL,
+  KEY idx_users_archived (archived_at)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -40,25 +42,33 @@ CREATE TABLE vehicles (
   registered_by  INT UNSIGNED NULL,
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  archived_at    DATETIME NULL,
+  KEY idx_vehicles_archived (archived_at),
   CONSTRAINT fk_vehicles_user FOREIGN KEY (registered_by)
     REFERENCES users(user_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
 -- 3. rfid_cards : one card <-> one vehicle
---    UNIQUE(vehicle_id) enforces "a vehicle has at most one card".
+--    active_vehicle_id enforces one active card per vehicle while allowing archived history.
 --    UNIQUE(card_uid)   enforces "a card belongs to at most one vehicle".
 --    vehicle_id is NULL for a card that is in stock but not yet assigned.
 -- ---------------------------------------------------------------------
 CREATE TABLE rfid_cards (
   card_id      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   card_uid     VARCHAR(20) NOT NULL UNIQUE,          -- UID read by RC522, e.g. 'A3F29C1B'
-  vehicle_id   INT UNSIGNED NULL UNIQUE,
+  vehicle_id   INT UNSIGNED NULL,
   status       ENUM('active','inactive','lost','blocked') NOT NULL DEFAULT 'active',
   issued_at    DATETIME NULL,
   expires_at   DATETIME NULL,
   created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  archived_at  DATETIME NULL,
+  active_vehicle_id INT UNSIGNED
+    GENERATED ALWAYS AS (IF(archived_at IS NULL, vehicle_id, NULL)) STORED,
+  UNIQUE KEY uq_active_rfid_vehicle (active_vehicle_id),
+  KEY idx_rfid_vehicle (vehicle_id),
+  KEY idx_rfid_cards_archived (archived_at),
   CONSTRAINT fk_cards_vehicle FOREIGN KEY (vehicle_id)
     REFERENCES vehicles(vehicle_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
@@ -80,7 +90,9 @@ CREATE TABLE device_management (
   last_seen_at     DATETIME NULL,                    -- heartbeat; drives online/offline
   installed_at     DATE NULL,
   created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  archived_at      DATETIME NULL,
+  KEY idx_devices_archived (archived_at)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -89,11 +101,17 @@ CREATE TABLE device_management (
 CREATE TABLE parking_slots (
   slot_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   slot_number   VARCHAR(10) NOT NULL UNIQUE,         -- 'S1' ... 'S6'
-  sensor_id     INT UNSIGNED NULL UNIQUE,            -- the ultrasonic sensor watching this slot
+  sensor_id     INT UNSIGNED NULL,                   -- one active slot per sensor; archived slots release the assignment
   status        ENUM('available','occupied','reserved','maintenance') NOT NULL DEFAULT 'available',
   status_updated_at DATETIME NULL,                   -- last time the sensor changed it
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  archived_at   DATETIME NULL,
+  active_sensor_id INT UNSIGNED
+    GENERATED ALWAYS AS (IF(archived_at IS NULL, sensor_id, NULL)) STORED,
+  UNIQUE KEY uq_active_slot_sensor (active_sensor_id),
+  KEY idx_slots_sensor (sensor_id),
+  KEY idx_slots_archived (archived_at),
   CONSTRAINT fk_slots_sensor FOREIGN KEY (sensor_id)
     REFERENCES device_management(device_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;

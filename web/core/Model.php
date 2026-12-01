@@ -23,5 +23,4 @@ class Model {
 
     public function all()        { return $this->query("SELECT * FROM {$this->table}")->fetchAll(); }
     public function find($id)    { return $this->query("SELECT * FROM {$this->table} WHERE {$this->primaryKey} = ?", [$id])->fetch(); }
-    public function delete($id)  { return $this->query("DELETE FROM {$this->table} WHERE {$this->primaryKey} = ?", [$id]); }
 }
