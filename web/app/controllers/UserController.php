@@ -6,12 +6,7 @@ class UserController extends Controller {
     private const STATUSES = ['active', 'inactive'];
 
     public function index(): void {
-        $term = trim((string) ($_GET['q'] ?? ''));
-        $this->view('users/index', [
-            'title' => 'Users',
-            'users' => (new User())->search($term),
-            'search' => $term,
-        ]);
+        $this->renderIndex();
     }
 
     public function create(): void {
@@ -21,21 +16,24 @@ class UserController extends Controller {
     public function store(): void {
         $user = $this->validatedInput(true);
         if (is_string($user)) {
-            $this->showForm('users/create', 'Add User', $this->submittedInput(), $user, 422);
+            http_response_code(422);
+            $this->renderIndex(null, null, $this->submittedInput(), $user, true);
             return;
         }
 
         $model = new User();
         $error = $this->uniqueError($model, $user);
         if ($error !== null) {
-            $this->showForm('users/create', 'Add User', $user, $error, 422);
+            http_response_code(422);
+            $this->renderIndex(null, null, $user, $error, true);
             return;
         }
         try {
             $model->create($user);
         } catch (PDOException $exception) {
             if ($exception->getCode() !== '23000') throw $exception;
-            $this->showForm('users/create', 'Add User', $user, 'Username or email is already in use.', 422);
+            http_response_code(422);
+            $this->renderIndex(null, null, $user, 'Username or email is already in use.', true);
             return;
         }
         $this->redirect('/users');
@@ -62,19 +60,22 @@ class UserController extends Controller {
 
         $user = $this->validatedInput(false);
         if (is_string($user)) {
-            $this->showForm('users/edit', 'Edit User', array_merge($existing, $this->submittedInput()), $user, 422);
+            http_response_code(422);
+            $this->renderIndex(array_merge($existing, $this->submittedInput()), $user);
             return;
         }
         $error = $this->uniqueError($model, $user, $userId);
         if ($error !== null) {
-            $this->showForm('users/edit', 'Edit User', array_merge($existing, $user), $error, 422);
+            http_response_code(422);
+            $this->renderIndex(array_merge($existing, $user), $error);
             return;
         }
         try {
             $model->update($userId, $user);
         } catch (PDOException $exception) {
             if ($exception->getCode() !== '23000') throw $exception;
-            $this->showForm('users/edit', 'Edit User', array_merge($existing, $user), 'Username or email is already in use.', 422);
+            http_response_code(422);
+            $this->renderIndex(array_merge($existing, $user), 'Username or email is already in use.');
             return;
         }
         $this->redirect('/users');
@@ -99,6 +100,28 @@ class UserController extends Controller {
             'roles' => self::ROLES,
             'statuses' => self::STATUSES,
             'error' => $error,
+        ]);
+    }
+
+    private function renderIndex(
+        ?array $editUser = null,
+        ?string $editError = null,
+        ?array $createUser = null,
+        ?string $createError = null,
+        bool $createOpen = false
+    ): void {
+        $term = trim((string) ($_GET['q'] ?? ''));
+        $this->view('users/index', [
+            'title' => 'Users',
+            'users' => (new User())->search($term),
+            'search' => $term,
+            'roles' => self::ROLES,
+            'statuses' => self::STATUSES,
+            'editUser' => $editUser,
+            'editError' => $editError,
+            'createUser' => $createUser,
+            'createError' => $createError,
+            'createOpen' => $createOpen,
         ]);
     }
 

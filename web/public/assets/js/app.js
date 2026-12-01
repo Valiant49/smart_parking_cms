@@ -4,11 +4,17 @@ document.addEventListener('click', function (event) {
 
   const editLink = target.closest('[data-device-edit]');
   const createLink = target.closest('[data-device-create]');
+  const userEditLink = target.closest('[data-user-edit]');
+  const userCreateLink = target.closest('[data-user-create]');
   const archiveButton = target.closest('[data-archive-trigger]');
   const dialog = document.getElementById('device-edit-dialog');
   const form = document.getElementById('device-edit-form');
   const createDialog = document.getElementById('device-create-dialog');
   const createForm = document.getElementById('device-create-form');
+  const userEditDialog = document.getElementById('user-edit-dialog');
+  const userEditForm = document.getElementById('user-edit-form');
+  const userCreateDialog = document.getElementById('user-create-dialog');
+  const userCreateForm = document.getElementById('user-create-form');
 
   if (editLink && dialog instanceof HTMLDialogElement && form instanceof HTMLFormElement) {
     if (typeof dialog.showModal !== 'function') return;
@@ -31,6 +37,35 @@ document.addEventListener('click', function (event) {
 
     dialog.showModal();
     document.getElementById('edit-device-name').focus();
+    return;
+  }
+
+  if (userEditLink && userEditDialog instanceof HTMLDialogElement && userEditForm instanceof HTMLFormElement) {
+    if (typeof userEditDialog.showModal !== 'function') return;
+
+    event.preventDefault();
+    userEditForm.action = '/users/update/' + encodeURIComponent(userEditLink.dataset.userId);
+    document.getElementById('edit-user-full_name').value = userEditLink.dataset.userFullName || '';
+    document.getElementById('edit-user-username').value = userEditLink.dataset.userUsername || '';
+    document.getElementById('edit-user-email').value = userEditLink.dataset.userEmail || '';
+    document.getElementById('edit-user-role').value = userEditLink.dataset.userRole || 'staff';
+    document.getElementById('edit-user-status').value = userEditLink.dataset.userStatus || 'active';
+    document.getElementById('edit-user-password').value = '';
+    userEditDialog.showModal();
+    document.getElementById('edit-user-full_name').focus();
+    return;
+  }
+
+  if (userCreateLink && userCreateDialog instanceof HTMLDialogElement && userCreateForm instanceof HTMLFormElement) {
+    if (typeof userCreateDialog.showModal !== 'function') return;
+
+    event.preventDefault();
+    userCreateForm.reset();
+    userCreateForm.action = '/users/store';
+    document.getElementById('create-user-role').value = 'staff';
+    document.getElementById('create-user-status').value = 'active';
+    userCreateDialog.showModal();
+    document.getElementById('create-user-full_name').focus();
     return;
   }
 
@@ -65,12 +100,25 @@ document.addEventListener('click', function (event) {
     if (createDialog instanceof HTMLDialogElement) createDialog.close();
   }
 
+  if (target.closest('[data-user-modal-close]')) {
+    if (userEditDialog instanceof HTMLDialogElement) userEditDialog.close();
+    if (userCreateDialog instanceof HTMLDialogElement) userCreateDialog.close();
+  }
+
   if (target.closest('[data-archive-cancel]') && archiveDialog instanceof HTMLDialogElement) {
     archiveDialog.close();
   }
 
   if (target === dialog && dialog instanceof HTMLDialogElement) {
     dialog.close();
+  }
+
+  if (target === userEditDialog && userEditDialog instanceof HTMLDialogElement) {
+    userEditDialog.close();
+  }
+
+  if (target === userCreateDialog && userCreateDialog instanceof HTMLDialogElement) {
+    userCreateDialog.close();
   }
 
   if (target === archiveDialog && archiveDialog instanceof HTMLDialogElement) {
@@ -93,5 +141,21 @@ document.addEventListener('DOMContentLoaded', function () {
       typeof createDialog.showModal === 'function') {
     createDialog.showModal();
     document.getElementById('create-device-name').focus();
+  }
+
+  const userEditDialog = document.getElementById('user-edit-dialog');
+  if (userEditDialog instanceof HTMLDialogElement &&
+      userEditDialog.dataset.open === 'true' &&
+      typeof userEditDialog.showModal === 'function') {
+    userEditDialog.showModal();
+    document.getElementById('edit-user-full_name').focus();
+  }
+
+  const userCreateDialog = document.getElementById('user-create-dialog');
+  if (userCreateDialog instanceof HTMLDialogElement &&
+      userCreateDialog.dataset.open === 'true' &&
+      typeof userCreateDialog.showModal === 'function') {
+    userCreateDialog.showModal();
+    document.getElementById('create-user-full_name').focus();
   }
 });

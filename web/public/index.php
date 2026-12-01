@@ -7,6 +7,21 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$isApiRequest = $requestPath === '/api' || strpos($requestPath, '/api/') === 0;
+if (!$isApiRequest && session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    $isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && $_SERVER['HTTPS'] !== 'off';
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
 
@@ -14,14 +29,31 @@ require __DIR__ . '/../core/helpers.php';
 require __DIR__ . '/../core/Router.php';
 require __DIR__ . '/../core/Controller.php';
 require __DIR__ . '/../core/Model.php';
+require __DIR__ . '/../core/Auth.php';
 
 $router = new Router();
+
+$router->get('/login',  'AuthController@login');
+$router->post('/login', 'AuthController@login');
+$router->post('/logout', 'AuthController@logout');
 
 $router->get('/',          'DashboardController@index');
 $router->get('/dashboard', 'DashboardController@index');
 
+// ---- Monitoring ----
+$router->get('/monitoring', 'MonitoringController@index');
+
 // ---- Entry/Exit Logs (read-only) ----
 $router->get('/logs', 'LogController@index');
+
+// ---- Parking Records (read-only) ----
+$router->get('/records', 'RecordController@index');
+
+// ---- Reports (read-only) ----
+$router->get('/reports', 'ReportController@index');
+
+// ---- Notifications (read-only) ----
+$router->get('/notifications', 'NotificationController@index');
 
 // ---- Devices ----
 $router->get('/devices',              'DeviceController@index');

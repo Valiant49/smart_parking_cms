@@ -17,6 +17,7 @@ php -S localhost:8000 -t public public/index.php
 7. Open http://localhost:8000
 
 If the page is unstyled, hard-refresh (Ctrl+Shift+R) and check that the Tailwind terminal is still running.
+Before signing in on a fresh database, create the initial admin using the `password_hash()` example at the end of `database/smart_parking_schema.sql`. The project does not install a default password.
 
 ## Workflow
 
@@ -37,6 +38,18 @@ Copy the pattern from the Vehicles module:
 3. Views in `app/views/<module>/` (`index`, `create`, `edit`)
 4. Routes in `public/index.php` (add yours in your own block to avoid merge conflicts)
 5. Sidebar link (already listed in `app/views/layouts/sidebar.php`)
+
+## Role permissions
+
+| Area | Admin | Staff |
+| --- | --- | --- |
+| Dashboard, Monitoring, Entry/Exit Logs, Records, Reports, Notifications | View | View |
+| Vehicles, RFID Cards, Parking Slots, Devices | View, create, edit, archive | View, create, edit, archive |
+| Users | View, create, edit, archive; assign roles and statuses | No access |
+| Sign in / sign out | Allowed | Allowed |
+| `/api/*` device endpoints | Device API-key authentication; no browser session | Device API-key authentication; no browser session |
+
+All CMS routes require an active signed-in user. Staff and admins have the same access outside the Users module; the server enforces the Users restriction even when its sidebar link is hidden. Deactivated or archived users lose access on their next request.
 
 ## Rules
 

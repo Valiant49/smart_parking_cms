@@ -21,6 +21,10 @@ Open `/devices` to view and filter devices stored in `device_management`, or add
 
 This page manages database records only. Live device status, heartbeats, and Arduino communication require the device API endpoints and firmware integration to be implemented.
 
+## Operations pages
+
+The Dashboard, Monitoring, Entry/Exit Logs, Parking Records, Reports, and Notifications pages read their current values from the database. Monitoring and event history will reflect live hardware only after device heartbeats and sensor events are connected to the API.
+
 ## Database upgrade
 
 For an existing database, back it up and apply `database/archive_managed_tables_migration.sql` once to add archival support. New installations should use the updated `database/smart_parking_schema.sql`.

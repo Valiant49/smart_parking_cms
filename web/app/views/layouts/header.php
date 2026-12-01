@@ -1,6 +1,7 @@
 <?php
 $title = $title ?? 'Smart Parking';
-$bare  = $bare  ?? false;      // true = no sidebar (for the login page, later)
+$bare  = $bare  ?? false;
+$currentUser = Auth::user();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +22,14 @@ $bare  = $bare  ?? false;      // true = no sidebar (for the login page, later)
   <div class="flex-1 flex flex-col min-w-0">
     <header class="flex items-center justify-between bg-surface border-b border-line px-6 h-14">
       <h1 class="text-lg font-semibold"><?= e($title) ?></h1>
-      <div class="text-sm text-ink-muted">Parking Admin</div>
+      <?php if ($currentUser): ?>
+        <div class="flex items-center gap-3 text-sm text-ink-muted">
+          <span><?= e($currentUser['name']) ?> <span class="text-xs">(<?= e(ucfirst($currentUser['role'])) ?>)</span></span>
+          <form action="/logout" method="post">
+            <button class="btn btn-secondary">Log out</button>
+          </form>
+        </div>
+      <?php endif; ?>
     </header>
 
     <main class="flex-1 p-6">

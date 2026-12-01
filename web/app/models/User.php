@@ -23,6 +23,15 @@ class User extends Model {
         )->fetch();
     }
 
+    public function findEnabledById(int $id): array|false {
+        return $this->query(
+            "SELECT user_id, full_name, role
+             FROM users
+             WHERE user_id = ? AND status = 'active' AND archived_at IS NULL",
+            [$id]
+        )->fetch();
+    }
+
     public function findByUsername(string $username): array|false {
         return $this->query(
             "SELECT * FROM users

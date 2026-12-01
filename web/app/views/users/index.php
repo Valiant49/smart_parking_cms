@@ -6,7 +6,7 @@ $statusClass = ['active' => 'badge badge-success', 'inactive' => 'badge badge-ne
     <input class="input max-w-xs" name="q" value="<?= e($search) ?>" placeholder="Search name, username, or email">
     <button class="btn btn-secondary">Search</button>
   </form>
-  <a href="/users/create" class="btn btn-primary">+ Add User</a>
+  <a href="/users/create" class="btn btn-primary" data-user-create>+ Add User</a>
 </div>
 <div class="card p-0 overflow-x-auto">
   <table class="data-table">
@@ -22,7 +22,15 @@ $statusClass = ['active' => 'badge badge-success', 'inactive' => 'badge badge-ne
           <td><span class="<?= $statusClass[$user['status']] ?? 'badge badge-neutral' ?>"><?= e($user['status']) ?></span></td>
           <td><?= e($user['last_login_at'] ?? 'Never') ?></td>
           <td class="text-right">
-            <a href="/users/edit/<?= (int) $user['user_id'] ?>" class="btn btn-secondary">Edit</a>
+            <a href="/users/edit/<?= (int) $user['user_id'] ?>"
+               class="btn btn-secondary"
+               data-user-edit
+               data-user-id="<?= (int) $user['user_id'] ?>"
+               data-user-full-name="<?= e($user['full_name']) ?>"
+               data-user-username="<?= e($user['username']) ?>"
+               data-user-email="<?= e($user['email'] ?? '') ?>"
+               data-user-role="<?= e($user['role']) ?>"
+               data-user-status="<?= e($user['status']) ?>">Edit</a>
             <button type="button" class="btn btn-danger" data-archive-trigger data-archive-url="/users/delete/<?= (int) $user['user_id'] ?>" data-archive-name="<?= e($user['username']) ?>">Archive</button>
           </td>
         </tr>
@@ -30,4 +38,6 @@ $statusClass = ['active' => 'badge badge-success', 'inactive' => 'badge badge-ne
     </tbody>
   </table>
 </div>
+<?php require __DIR__ . '/create-modal.php'; ?>
+<?php require __DIR__ . '/edit-modal.php'; ?>
 <?php require __DIR__ . '/../shared/archive-modal.php'; ?>
