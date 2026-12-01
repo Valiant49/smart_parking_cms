@@ -7,6 +7,7 @@ document.addEventListener('click', function (event) {
   const userEditLink = target.closest('[data-user-edit]');
   const userCreateLink = target.closest('[data-user-create]');
   const archiveButton = target.closest('[data-archive-trigger]');
+  const keyProvisionForm = target.closest('[data-key-provision]');
   const dialog = document.getElementById('device-edit-dialog');
   const form = document.getElementById('device-edit-form');
   const createDialog = document.getElementById('device-create-dialog');
@@ -15,6 +16,12 @@ document.addEventListener('click', function (event) {
   const userEditForm = document.getElementById('user-edit-form');
   const userCreateDialog = document.getElementById('user-create-dialog');
   const userCreateForm = document.getElementById('user-create-form');
+
+  if (keyProvisionForm instanceof HTMLFormElement &&
+      !window.confirm('Create a new device key? Any existing key for this device will stop working.')) {
+    event.preventDefault();
+    return;
+  }
 
   if (editLink && dialog instanceof HTMLDialogElement && form instanceof HTMLFormElement) {
     if (typeof dialog.showModal !== 'function') return;

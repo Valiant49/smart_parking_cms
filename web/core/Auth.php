@@ -1,5 +1,3 @@
-<!-- Auth manager for the CMS -->
-
 <?php
 require_once __DIR__ . '/../app/models/User.php';
 

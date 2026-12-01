@@ -1,5 +1,3 @@
-<!-- Base class for all Controllers -->
-
 <?php
 class Controller {
     protected function view(string $view, array $data = []) {
@@ -16,7 +14,8 @@ class Controller {
 
     protected function json(array $data, int $status = 200) {
         http_response_code($status);
-        header('Content-Type: application/json');
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
         echo json_encode($data);
         exit;
     }

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/Device.php';
+require_once __DIR__ . '/../models/DeviceApi.php';
 
 class DeviceController extends Controller {
     private const DEVICE_TYPES = [
@@ -25,6 +26,9 @@ class DeviceController extends Controller {
         ?array $createDevice = null,
         ?string $createError = null
     ): void {
+        $provisionedKey = $_SESSION['provisioned_device_key'] ?? null;
+        unset($_SESSION['provisioned_device_key']);
+
         $term = trim((string) ($_GET['q'] ?? ''));
         $type = (string) ($_GET['type'] ?? '');
         $status = (string) ($_GET['status'] ?? '');
@@ -48,7 +52,30 @@ class DeviceController extends Controller {
             'editError' => $editError,
             'createDevice' => $createDevice,
             'createError' => $createError,
+            'provisionedKey' => $provisionedKey,
         ]);
+    }
+
+    public function provisionKey(string $id): void {
+        $deviceId = $this->deviceId($id);
+        $device = (new Device())->findById($deviceId);
+        if (!$device) {
+            http_response_code(404);
+            exit('Device not found');
+        }
+
+        $apiKey = bin2hex(random_bytes(32));
+        $saved = (new DeviceApi())->setApiKeyHash($deviceId, hash('sha256', $apiKey));
+        if (!$saved) {
+            http_response_code(404);
+            exit('Device not found');
+        }
+
+        $_SESSION['provisioned_device_key'] = [
+            'device_name' => $device['device_name'],
+            'key' => $apiKey,
+        ];
+        $this->redirect('/devices');
     }
 
     public function create(): void {

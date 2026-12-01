@@ -83,7 +83,7 @@ CREATE TABLE device_management (
   device_type      ENUM('controller','rfid_reader','barrier_servo',
                         'ir_sensor','ultrasonic_sensor','lcd','buzzer','led') NOT NULL,
   location         VARCHAR(60) NULL,                 -- 'Entrance', 'Exit', 'Slot 3'
-  api_key          VARCHAR(64) NULL UNIQUE,          -- token the ESP sends with each HTTP request
+  api_key          VARCHAR(64) NULL UNIQUE,          -- SHA-256 digest of the one-time-provisioned ESP token
   ip_address       VARCHAR(45) NULL,
   firmware_version VARCHAR(20) NULL,
   status           ENUM('online','offline','faulty','maintenance') NOT NULL DEFAULT 'offline',

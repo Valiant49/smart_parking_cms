@@ -20,6 +20,14 @@ $statusClass = [
   <?php endforeach; ?>
 </div>
 
+<?php if (!empty($provisionedKey)): ?>
+  <section class="card mb-6 border border-amber-300" role="status">
+    <h2 class="font-semibold">Device key created for <?= e($provisionedKey['device_name']) ?></h2>
+    <p class="text-sm text-ink-muted mt-1">Copy this key into the ESP32 firmware now. It is shown only once; rotating it revokes the previous key.</p>
+    <code class="block break-all rounded bg-slate-100 p-3 mt-3 select-all"><?= e($provisionedKey['key']) ?></code>
+  </section>
+<?php endif; ?>
+
 <div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
   <form action="/devices" method="get" class="flex items-center gap-2 flex-wrap">
     <input class="input w-64" name="q" value="<?= e($filters['q']) ?>" placeholder="Search name or location">
@@ -79,6 +87,12 @@ $statusClass = [
                data-device-status="<?= e($device['status']) ?>"
                data-device-api-key-configured="<?= !empty($device['api_key_configured']) ? '1' : '0' ?>"
                data-device-last-seen="<?= e($device['last_seen_at'] ?? 'Never') ?>">Edit</a>
+            <form method="post" action="/devices/provision-key/<?= (int) $device['device_id'] ?>"
+                  class="inline" data-key-provision>
+              <button type="submit" class="btn btn-secondary">
+                <?= !empty($device['api_key_configured']) ? 'Rotate key' : 'Set up API key' ?>
+              </button>
+            </form>
             <button type="button" class="btn btn-danger" data-archive-trigger
                     data-archive-url="/devices/delete/<?= (int) $device['device_id'] ?>"
                     data-archive-name="<?= e($device['device_name']) ?>">Archive</button>
@@ -94,5 +108,5 @@ $statusClass = [
 <?php require __DIR__ . '/../shared/archive-modal.php'; ?>
 
 <p class="text-sm text-ink-muted mt-4">
-  Device status, IP, firmware, and last-seen values become live when the device API and firmware heartbeat are connected.
+  Device status, IP, firmware, and last-seen values update when devices send authenticated API requests.
 </p>

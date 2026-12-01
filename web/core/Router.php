@@ -1,5 +1,3 @@
-<!-- The routes are registered in public/index.php:-->
-
 <?php
 class Router {
     private array $routes = [];
