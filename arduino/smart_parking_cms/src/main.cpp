@@ -6,6 +6,7 @@
 #include "barrier.h"
 #include "vehicle_sensor.h"
 #include "display.h"
+#include "buzzer.h"
 
 static bool wasEntryOpen = false;
 
@@ -15,7 +16,7 @@ void setup() {
   barrierInit();  
   vehicleSensorInit();
   I2CLCDInit();
-  pinMode(LED_BUILTIN, OUTPUT);
+  buzzerInit();
   displayText("Welcome!", "");
 }
 
@@ -33,14 +34,22 @@ void loop() {
   if (atEntry && !wasAtEntry){
     barrierOpen(GATE_ENTRY);
     displayText("Welcome!", "Entering.");
+    buzzerVehicleDetected();
   }
   
   if (wasEntryOpen && !entryOpen) {          // was open, now closed
     displayText("Gate closed.", "Welcome!");
+    
   }
 
   if (atExit && !wasAtExit){
     barrierOpen(GATE_EXIT);
+    buzzerVehicleDetected();
+  }
+
+  if (Serial.available() && Serial.read() == 'd') {
+    displayText("Access", "DENIED");
+    buzzerAccessDenied();
   }
 
   wasAtEntry = atEntry;

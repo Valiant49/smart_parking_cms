@@ -9,10 +9,10 @@ constexpr uint8_t GATE_EXIT = 1;
 
 // ---------- RFID (RC522 x2, shared SPI) ----------
 // Mega SPI: MOSI=51, MISO=50, SCK=52 (fixed by hardware, don't reassign)
-// constexpr uint8_t PIN_RFID_SS_ENTRY  = 53;
-// constexpr uint8_t PIN_RFID_RST_ENTRY = 5;
-// constexpr uint8_t PIN_RFID_SS_EXIT   = 49;
-// constexpr uint8_t PIN_RFID_RST_EXIT  = 6;
+constexpr uint8_t PIN_RFID_SS_ENTRY  = 53;
+constexpr uint8_t PIN_RFID_RST_ENTRY = 5;
+constexpr uint8_t PIN_RFID_SS_EXIT   = 49;
+constexpr uint8_t PIN_RFID_RST_EXIT  = 6;
 
 // ---------- Servos (barriers) ----------
 constexpr uint8_t PIN_SERVO_ENTRY = 4;
@@ -39,6 +39,10 @@ constexpr bool    IR_ACTIVE_LOW = true;        // most IR modules output LOW on 
 
 // ---------- Buzzer ----------
 constexpr uint8_t PIN_BUZZER = 8;
+constexpr uint16_t TONE_DETECT_HZ = 2000;   // high
+constexpr uint16_t TONE_DENIED_HZ = 400;    // low
+constexpr uint16_t BEEP_DETECT_MS = 150;
+constexpr uint16_t BEEP_DENIED_MS = 500;
 
 // ---------- LCD I2C ----------
 // Mega I2C: SDA=20, SCL=21 (fixed)
