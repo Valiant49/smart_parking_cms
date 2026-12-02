@@ -7,12 +7,32 @@ constexpr uint8_t NUM_SLOTS = 6;
 constexpr uint8_t GATE_ENTRY = 0;
 constexpr uint8_t GATE_EXIT = 1;
 
-// ---------- RFID (RC522 x2, shared SPI) ----------
-// Mega SPI: MOSI=51, MISO=50, SCK=52 (fixed by hardware, don't reassign)
-constexpr uint8_t PIN_RFID_SS_ENTRY  = 53;
-constexpr uint8_t PIN_RFID_RST_ENTRY = 5;
-constexpr uint8_t PIN_RFID_SS_EXIT   = 49;
+// ---------- RFID (2x RC522, shared SPI: MOSI=11, MISO=12, SCK=13) ----------
+constexpr uint8_t PIN_RFID_SS_ENTRY  = 10;
+constexpr uint8_t PIN_RFID_RST_ENTRY = 9;
+constexpr uint8_t PIN_RFID_SS_EXIT   = 7;
 constexpr uint8_t PIN_RFID_RST_EXIT  = 6;
+
+
+// constexpr uint8_t PIN_RFID_SS_ENTRY  = 7;
+// constexpr uint8_t PIN_RFID_RST_ENTRY = 6;
+// constexpr uint8_t PIN_RFID_SS_EXIT   = 10;
+// constexpr uint8_t PIN_RFID_RST_EXIT  = 9;
+
+// TEMPORARY authorized list (replace later with the CMS database)
+constexpr uint8_t AUTH_UIDS[][4] = {
+  {0x91, 0x62, 0x05, 0xb1},   // 1
+  {0x51, 0x7a, 0x04, 0xb1},   // 2
+  {0x61, 0x3f, 0x17, 0xb1},   // 3
+  {0xc1, 0xa7, 0x15, 0xb1},   // 4
+  {0x81, 0xad, 0xf4, 0xb0},   // 5
+  {0x01, 0x60, 0x05, 0xb1},   // 6
+  {0x01, 0x21, 0xf4, 0xb0},   // 7
+  {0xc1, 0x99, 0x1a, 0xb1},   // 8
+  {0x81, 0xca, 0x17, 0xb1},   // 9
+};
+
+constexpr uint8_t AUTH_UID_COUNT = sizeof(AUTH_UIDS) / sizeof(AUTH_UIDS[0]);
 
 // ---------- Servos (barriers) ----------
 constexpr uint8_t PIN_SERVO_ENTRY = 4;
@@ -25,17 +45,6 @@ constexpr unsigned long GATE_OPEN_MS = 5000;   // auto-close timeout
 constexpr uint8_t PIN_IR_ENTRY = 2;
 constexpr uint8_t PIN_IR_EXIT  = 3;
 constexpr bool    IR_ACTIVE_LOW = true;        // most IR modules output LOW on detect
-
-// ---------- Ultrasonic sensors (one per slot) ----------
-// constexpr uint8_t PIN_US_TRIG[NUM_SLOTS] = {24, 26, 28, 30, 32, 34};
-// constexpr uint8_t PIN_US_ECHO[NUM_SLOTS] = {25, 27, 29, 31, 33, 35};
-// constexpr uint16_t SLOT_OCCUPIED_CM   = 10;    // closer than this = occupied
-// constexpr uint8_t  SLOT_DEBOUNCE_READS = 3;    // consecutive reads to change state
-// constexpr unsigned long SLOT_POLL_MS   = 200;
-
-// ---------- LED indicators (one per slot, or red/green pairs) ----------
-// constexpr uint8_t PIN_LED_GREEN[NUM_SLOTS] = {36, 38, 40, 42, 44, 46};
-// constexpr uint8_t PIN_LED_RED[NUM_SLOTS]   = {37, 39, 41, 43, 45, 47};
 
 // ---------- Buzzer ----------
 constexpr uint8_t PIN_BUZZER = 8;
