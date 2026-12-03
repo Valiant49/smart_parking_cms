@@ -5,7 +5,13 @@ $severityClasses = [
     'critical' => 'badge badge-danger',
 ];
 ?>
-<p class="mb-4 text-sm text-ink-muted">Read-only alerts and system notifications. Showing the latest 100 matching items.</p>
+<p class="mb-4 text-sm text-ink-muted">Alerts and system notifications. Showing the latest 100 matching items.</p>
+
+<?php if (!empty($statusMessage)): ?>
+  <div class="card mb-4 border-emerald-200 bg-emerald-50 text-sm text-emerald-800" role="status">
+    <?= e($statusMessage) ?>
+  </div>
+<?php endif; ?>
 
 <div class="card mb-4">
   <form action="/notifications" method="get" class="flex flex-wrap items-end gap-3">
@@ -43,10 +49,10 @@ $severityClasses = [
 
 <div class="card p-0 overflow-x-auto">
   <table class="data-table">
-    <thead><tr><th>Created</th><th>Severity</th><th>Type</th><th>Notification</th><th>Device</th><th>Status</th></tr></thead>
+    <thead><tr><th>Created</th><th>Severity</th><th>Type</th><th>Notification</th><th>Device</th><th>Status</th><th>Action</th></tr></thead>
     <tbody>
       <?php if (!$notifications): ?>
-        <tr><td colspan="6" class="py-8 text-center text-ink-muted">No notifications match these filters.</td></tr>
+        <tr><td colspan="7" class="py-8 text-center text-ink-muted">No notifications match these filters.</td></tr>
       <?php endif; ?>
       <?php foreach ($notifications as $notification): ?>
         <tr>
@@ -59,6 +65,14 @@ $severityClasses = [
           </td>
           <td><?= e($notification['device_name'] ?? '-') ?></td>
           <td><?= (int) $notification['is_read'] === 1 ? 'Read' : 'Unread' ?></td>
+          <td>
+            <form action="/notifications/read-state/<?= (int) $notification['notification_id'] ?>" method="post">
+              <input type="hidden" name="read" value="<?= (int) $notification['is_read'] === 1 ? 'unread' : 'read' ?>">
+              <button class="btn btn-secondary" type="submit">
+                <?= (int) $notification['is_read'] === 1 ? 'Mark unread' : 'Mark read' ?>
+              </button>
+            </form>
+          </td>
         </tr>
       <?php endforeach; ?>
     </tbody>

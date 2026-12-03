@@ -2,6 +2,13 @@
 class RfidCard extends Model {
     protected string $table = 'rfid_cards';
     protected string $primaryKey = 'card_id';
+    protected array $fillable = [
+        'card_uid',
+        'vehicle_id',
+        'status',
+        'issued_at',
+        'expires_at',
+    ];
 
     public function search(string $term = ''): array {
         $like = '%' . $term . '%';
@@ -72,6 +79,15 @@ class RfidCard extends Model {
              SET card_uid = ?, vehicle_id = ?, status = ?, issued_at = ?, expires_at = ?
              WHERE card_id = ? AND archived_at IS NULL",
             array_merge(array_values($card), [$id])
+        );
+    }
+
+    public function updateStatus(int $id, string $status): void {
+        $this->query(
+            "UPDATE rfid_cards
+             SET status = ?
+             WHERE card_id = ? AND archived_at IS NULL",
+            [$status, $id]
         );
     }
 

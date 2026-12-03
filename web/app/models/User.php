@@ -2,6 +2,14 @@
 class User extends Model {
     protected string $table = 'users';
     protected string $primaryKey = 'user_id';
+    protected array $fillable = [
+        'full_name',
+        'username',
+        'email',
+        'password_hash',
+        'role',
+        'status',
+    ];
 
     public function search(string $term = ''): array {
         $like = '%' . $term . '%';

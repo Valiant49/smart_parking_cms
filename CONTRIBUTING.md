@@ -14,7 +14,14 @@ tailwind watch:css
 php -S localhost:8000 -t public public/index.php
 ```
 
-7. Open http://localhost:8000
+7. For a fresh database, create an admin from the project root by setting `SMART_PARKING_ADMIN_FULL_NAME`, `SMART_PARKING_ADMIN_USERNAME`, and a 12+ character `SMART_PARKING_ADMIN_PASSWORD` in the current terminal, then running:
+
+```powershell
+& 'C:\xampp\php\php.exe' web\bin\create_admin.php
+```
+
+The script hashes the password and refuses to add another administrator if an active one already exists. Do not save the password in a committed file.
+8. Open http://localhost:8000
 
 If the page is unstyled, hard-refresh (Ctrl+Shift+R) and check that the Tailwind terminal is still running.
 Before signing in on a fresh database, create the initial admin using the `password_hash()` example at the end of `database/smart_parking_schema.sql`. The project does not install a default password.
@@ -60,12 +67,14 @@ Provision a device key from **Devices**. The raw key is displayed once; copy it 
 | `GET /api/health` | Public | API availability check; no device data |
 | `GET /api/status` | Any provisioned device | Returns slot counts and current slot states |
 | `POST /api/heartbeat` | Any provisioned device | `{"firmware_version":"1.0.0"}`; updates last-seen, IP, and online status |
-| `POST /api/slots/update` | Assigned ultrasonic sensor | `{"status":"occupied"}` or `{"status":"available"}` |
-| `POST /api/rfid/scan` | RFID reader | `{"uid":"A3F29C1B","event_type":"entry"}` or `"exit"` |
+| `POST /api/slots/update` or `/api/slot-update` | Assigned ultrasonic sensor | `{"status":"occupied"}` or `{"status":"available"}` |
+| `POST /api/rfid/scan` or `/api/rfid-scan` | RFID reader | `{"uid":"A3F29C1B","event_type":"entry"}` or `"exit"` |
 
-RFID decisions return HTTP 200 with `access`, `barrier_action` (`open` or `closed`), `denial_reason`, `record_id`, `assigned_slot`, and `log_id`. Denied scans are logged and create notifications. Successful entry reserves an available slot and returns its number; the reader/gateway should show that assignment before the vehicle parks. A sensor cannot clear a reservation by reporting `available`; it must report `occupied` first. The assigned sensor later reports `available` after the vehicle leaves. The API does not drive a servo directly: firmware must open the barrier only when `barrier_action` is `open`.
+RFID decisions return HTTP 200 with `access`, `barrier_action` (`open` or `closed`), `denial_reason`, `record_id`, `assigned_slot`, and `log_id`. Denied scans are logged and create notifications. Cards marked `lost`, `blocked`, or `inactive` are denied; use the RFID Cards page to mark a reported card lost or block it immediately, then edit its status to restore access when appropriate. Successful entry reserves an available slot and returns its number; the reader/gateway should show that assignment before the vehicle parks. A sensor cannot clear a reservation by reporting `available`; it must report `occupied` first. The assigned sensor later reports `available` after the vehicle leaves. The API does not drive a servo directly: firmware must open the barrier only when `barrier_action` is `open`.
 
 All API routes bypass browser sessions and authenticate device traffic independently. Use HTTPS when the CMS is exposed beyond a trusted local network. See [the API controllers](web/app/controllers/Api) and [the API data model](web/app/models/DeviceApi.php) for status codes and validation.
+
+The Monitoring page refreshes its CMS-authenticated status snapshot every five seconds. Devices are marked offline after two minutes without a heartbeat when a status snapshot is requested; installations requiring detection while the CMS is idle should schedule a periodic worker. See [the architecture and ERD](docs/architecture.md) for the full data model and API contract.
 
 ## Rules
 

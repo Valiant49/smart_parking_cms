@@ -6,10 +6,14 @@ class RfidCardController extends Controller {
 
     public function index(): void {
         $term = trim((string) ($_GET['q'] ?? ''));
+        $statusMessage = $_SESSION['rfid_card_status_message'] ?? null;
+        unset($_SESSION['rfid_card_status_message']);
+
         $this->view('rfid_cards/index', [
             'title' => 'RFID Cards',
             'cards' => (new RfidCard())->search($term),
             'search' => $term,
+            'statusMessage' => $statusMessage,
         ]);
     }
 
@@ -89,6 +93,27 @@ class RfidCardController extends Controller {
             exit('RFID card not found');
         }
         $model->archive($cardId);
+        $this->redirect('/rfid-cards');
+    }
+
+    public function updateStatus(string $id): void {
+        $cardId = $this->recordId($id);
+        $status = trim((string) ($_POST['status'] ?? ''));
+        if (!in_array($status, ['lost', 'blocked'], true)) {
+            http_response_code(422);
+            exit('Card status must be lost or blocked');
+        }
+
+        $model = new RfidCard();
+        $card = $model->findActive($cardId);
+        if (!$card) {
+            http_response_code(404);
+            exit('RFID card not found');
+        }
+
+        $model->updateStatus($cardId, $status);
+        $_SESSION['rfid_card_status_message'] =
+            'Card ' . $card['card_uid'] . ' marked as ' . $status . '. Gate access is denied until the card is restored.';
         $this->redirect('/rfid-cards');
     }
 

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../models/DeviceApi.php';
+require_once __DIR__ . '/../../../core/DeviceAuth.php';
 
 class ApiController extends Controller {
     protected function jsonBody(): array {
@@ -22,12 +22,7 @@ class ApiController extends Controller {
     }
 
     protected function requireDevice(array $allowedTypes = [], bool $allowMaintenance = false): array {
-        $key = trim((string) ($_SERVER['HTTP_X_DEVICE_KEY'] ?? ''));
-        if (!preg_match('/^[a-f0-9]{64}$/i', $key)) {
-            $this->apiError(401, 'invalid_device_key', 'A valid X-Device-Key header is required.');
-        }
-
-        $device = (new DeviceApi())->findByKeyHash(hash('sha256', $key));
+        $device = DeviceAuth::authenticate($_SERVER['HTTP_X_DEVICE_KEY'] ?? null);
         if (!$device) {
             $this->apiError(401, 'invalid_device_key', 'The device key is invalid or has been revoked.');
         }

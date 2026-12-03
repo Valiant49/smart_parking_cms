@@ -5,6 +5,7 @@
       'Occupied slots' => (int) $summary['slots']['occupied'],
       'Active vehicles' => $summary['active_vehicles'],
       'Active parking sessions' => $summary['active_sessions'],
+      'Total transactions' => $summary['total_transactions'],
       'Online devices' => $summary['online_devices'],
       'Denied scans today' => $summary['denied_today'],
   ] as $label => $count): ?>
@@ -14,6 +15,37 @@
     </div>
   <?php endforeach; ?>
 </div>
+
+<section class="card mb-6 border-amber-200 bg-amber-50/70">
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <div>
+      <h2 class="font-semibold text-amber-950">Unauthorized access alerts</h2>
+      <p class="mt-1 text-sm text-ink-muted">Most recent denied RFID scans.</p>
+    </div>
+    <a href="/logs?result=denied" class="btn btn-secondary">View denied scans</a>
+  </div>
+  <?php if (!$unauthorizedEvents): ?>
+    <p class="rounded-xl bg-white/70 px-4 py-5 text-center text-sm text-ink-muted">No denied access attempts recorded.</p>
+  <?php else: ?>
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead><tr><th>Time</th><th>Card UID</th><th>Vehicle</th><th>Event</th><th>Reason</th><th>Reader</th></tr></thead>
+        <tbody>
+          <?php foreach ($unauthorizedEvents as $event): ?>
+            <tr>
+              <td><?= e($event['logged_at']) ?></td>
+              <td class="font-medium"><?= e($event['card_uid_scanned']) ?></td>
+              <td><?= e($event['plate_number'] ?? '-') ?></td>
+              <td><?= e(ucfirst($event['event_type'])) ?></td>
+              <td><?= e(ucfirst(str_replace('_', ' ', $event['denial_reason'] ?? 'unknown'))) ?></td>
+              <td><?= e($event['device_name'] ?? '-') ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
+</section>
 
 <section class="card p-0 overflow-x-auto">
   <div class="border-b border-line px-5 py-4">

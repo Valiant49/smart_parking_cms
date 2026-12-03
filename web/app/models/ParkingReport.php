@@ -24,27 +24,59 @@ class ParkingReport extends Model {
         )->fetch();
     }
 
-    public function dailyParking(string $from, string $until): array {
+    public function parkingActivity(string $from, string $until, string $period): array {
+        $periodColumn = $this->periodColumn('time_in', $period);
         return $this->query(
-            "SELECT DATE(time_in) AS report_date, COUNT(*) AS total,
+            "SELECT $periodColumn AS report_period, COUNT(*) AS total,
                     COALESCE(SUM(status = 'completed'), 0) AS completed
              FROM parking_records
              WHERE time_in >= ? AND time_in < ?
-             GROUP BY DATE(time_in)
-             ORDER BY report_date DESC",
+             GROUP BY report_period
+             ORDER BY report_period DESC",
             [$from . ' 00:00:00', $until . ' 00:00:00']
         )->fetchAll();
     }
 
-    public function dailyAccess(string $from, string $until): array {
+    public function accessActivity(string $from, string $until, string $period): array {
+        $periodColumn = $this->periodColumn('logged_at', $period);
         return $this->query(
-            "SELECT DATE(logged_at) AS report_date, COUNT(*) AS total,
+            "SELECT $periodColumn AS report_period, COUNT(*) AS total,
                     COALESCE(SUM(access_result = 'denied'), 0) AS denied
              FROM entry_exit_logs
              WHERE logged_at >= ? AND logged_at < ?
-             GROUP BY DATE(logged_at)
-             ORDER BY report_date DESC",
+             GROUP BY report_period
+             ORDER BY report_period DESC",
             [$from . ' 00:00:00', $until . ' 00:00:00']
         )->fetchAll();
+    }
+
+    public function occupancySummary(): array {
+        return $this->query(
+            "SELECT status, COUNT(*) AS total
+             FROM parking_slots
+             WHERE archived_at IS NULL
+             GROUP BY status"
+        )->fetchAll();
+    }
+
+    public function peakHours(string $from, string $until): array {
+        return $this->query(
+            "SELECT HOUR(time_in) AS hour_of_day, COUNT(*) AS total
+             FROM parking_records
+             WHERE time_in >= ? AND time_in < ?
+             GROUP BY HOUR(time_in)
+             ORDER BY total DESC, hour_of_day ASC",
+            [$from . ' 00:00:00', $until . ' 00:00:00']
+        )->fetchAll();
+    }
+
+    private function periodColumn(string $column, string $period): string {
+        if ($period === 'week') {
+            return "DATE_FORMAT(DATE_SUB(DATE($column), INTERVAL WEEKDAY($column) DAY), '%Y-%m-%d')";
+        }
+        if ($period === 'month') {
+            return "DATE_FORMAT($column, '%Y-%m')";
+        }
+        return "DATE($column)";
     }
 }

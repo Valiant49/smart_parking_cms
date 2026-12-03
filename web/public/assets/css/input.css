@@ -8,20 +8,20 @@
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
 
   /* Brand scale (swap these to re-skin the whole CMS) */
-  --color-brand-50:  #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-900: #1e3a8a;
+  --color-brand-50:  #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-900: #134e4a;
 
   /* Surfaces and text */
-  --color-page:      #f8fafc;
+  --color-page:      #f4f7f8;
   --color-surface:   #ffffff;
   --color-sidebar:   #0f172a;
-  --color-line:      #e2e8f0;
-  --color-ink:       #0f172a;
-  --color-ink-muted: #64748b;
+  --color-line:      #e5ebee;
+  --color-ink:       #172a35;
+  --color-ink-muted: #71818b;
 
   /* Status colors: one meaning each, used everywhere */
   --color-success: #15803d;   /* active, available, granted */
@@ -29,31 +29,181 @@
   --color-warning: #b45309;   /* maintenance, lost, warning */
   --color-neutral: #475569;   /* inactive, offline          */
 
-  --radius-card: 0.75rem;
+  --radius-card: 1rem;
 }
 
 @layer components {
-  .card { @apply bg-surface border border-line rounded-card p-5; }
+  .app-body {
+    @apply min-h-screen bg-page text-ink font-sans antialiased;
+    background-image: radial-gradient(ellipse at 86% 0%, rgb(20 184 166 / 7%), transparent 28rem);
+  }
+
+  .app-shell { @apply flex min-h-screen; }
+  .app-sidebar {
+    @apply flex w-64 shrink-0 flex-col text-slate-300;
+    background: linear-gradient(180deg, #10232c 0%, #142d38 55%, #10232c 100%);
+    box-shadow: 12px 0 34px rgb(15 35 44 / 8%);
+    z-index: 20;
+  }
+  .app-brand {
+    @apply flex h-[5.25rem] shrink-0 items-center gap-3 border-b border-white/10 px-5 text-white no-underline;
+  }
+  .app-brand-mark {
+    @apply grid h-10 w-10 place-items-center rounded-xl text-lg font-bold text-white;
+    background: linear-gradient(145deg, #34d399, #0d9488);
+    box-shadow: 0 6px 16px rgb(13 148 136 / 30%);
+  }
+  .app-brand-copy { @apply flex min-w-0 flex-1 flex-col; }
+  .app-brand-copy strong { @apply text-sm font-semibold tracking-wide; }
+  .app-brand-copy small { @apply mt-0.5 text-[9px] font-semibold tracking-[0.18em] text-slate-400; }
+  .app-brand-status, .app-sidebar-footer-dot {
+    @apply h-2 w-2 shrink-0 rounded-full bg-emerald-400;
+    box-shadow: 0 0 0 4px rgb(52 211 153 / 12%);
+  }
+  .app-nav-label { @apply px-5 pb-2 pt-6 text-[9px] font-semibold tracking-[0.2em] text-slate-500; }
+  .app-nav { @apply flex-1 space-y-1 overflow-y-auto px-3 pb-4; }
+  .app-nav-group { @apply px-3 pb-1 pt-5 text-[9px] font-semibold uppercase tracking-[0.17em] text-slate-500; }
+  .app-nav-group:first-child { @apply pt-2; }
+  .app-nav-link {
+    @apply relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-medium text-slate-400 no-underline transition;
+  }
+  .app-nav-link:hover { @apply bg-white/5 text-white; }
+  .app-nav-link.is-active {
+    @apply text-white;
+    background: linear-gradient(90deg, rgb(20 184 166 / 19%), rgb(20 184 166 / 8%));
+    box-shadow: inset 2px 0 #34d399;
+  }
+  .app-nav-mark {
+    @apply grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-white/5 bg-white/[0.04] text-[10px] font-semibold text-slate-400;
+  }
+  .app-nav-link.is-active .app-nav-mark { @apply border-emerald-300/20 bg-emerald-300/10 text-emerald-200; }
+  .app-nav-indicator { @apply ml-auto h-1.5 w-1.5 rounded-full bg-emerald-300; }
+  .app-sidebar-footer { @apply flex items-center gap-3 border-t border-white/10 px-5 py-4 text-[11px] text-slate-400; }
+  .app-sidebar-footer-dot { @apply h-1.5 w-1.5; box-shadow: none; }
+
+  .app-workspace { @apply flex min-w-0 flex-1 flex-col; }
+  .app-header {
+    @apply sticky top-0 z-10 flex min-h-[5.25rem] items-center justify-between gap-5 border-b border-line/80 px-8;
+    background: rgb(255 255 255 / 90%);
+    backdrop-filter: blur(16px);
+  }
+  .app-page-heading h1 { @apply mt-1 text-[21px] font-semibold tracking-tight text-ink; }
+  .app-eyebrow { @apply text-[9px] font-semibold tracking-[0.19em] text-brand-700; }
+  .app-eyebrow span { @apply mx-1 text-slate-300; }
+  .app-account { @apply flex items-center gap-3; }
+  .app-avatar { @apply grid h-9 w-9 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-700 ring-1 ring-brand-100; }
+  .app-account-copy { @apply flex flex-col; }
+  .app-account-name { @apply text-xs font-semibold text-ink; }
+  .app-role { @apply mt-0.5 text-[10px] text-ink-muted; }
+  .app-account form { @apply ml-2 border-l border-line pl-4; }
+  .app-main { @apply flex-1 px-8 py-7; }
+  .app-content { @apply mx-auto w-full max-w-[1500px]; }
+  .app-footer { @apply flex items-center justify-between border-t border-line/80 px-8 py-4 text-[10px] tracking-wide text-ink-muted; }
+  .app-footer span:first-child { @apply font-medium; }
+
+  .login-page {
+    @apply grid min-h-screen place-items-center p-4;
+    background: radial-gradient(ellipse at 14% 12%, rgb(20 184 166 / 13%), transparent 34rem), #f2f7f7;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-surface p-5;
+    box-shadow: 0 2px 3px rgb(23 42 53 / 2%), 0 10px 28px rgb(23 42 53 / 3%);
+  }
 
   /* Buttons: use as class="btn btn-primary" */
-  .btn           { @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors cursor-pointer; }
-  .btn-primary   { @apply bg-brand-600 text-white hover:bg-brand-700; }
-  .btn-secondary { @apply bg-surface text-ink border border-line hover:bg-page; }
-  .btn-danger    { @apply bg-danger text-white hover:opacity-90; }
+  .btn { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600; }
+  .btn-primary { @apply bg-brand-600 text-white shadow-sm hover:-translate-y-px hover:bg-brand-700 hover:shadow-md; }
+  .btn-secondary { @apply border border-line bg-white text-ink hover:border-slate-300 hover:bg-slate-50; }
+  .btn-danger { @apply bg-danger text-white shadow-sm hover:-translate-y-px hover:opacity-90; }
 
   /* Form fields */
-  .label { @apply block text-sm font-medium mb-1; }
-  .input { @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20; }
+  .label { @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-600; }
+  .input { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10; }
 
   /* Status badges: use as class="badge badge-success" */
-  .badge         { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wide; }
   .badge-success { @apply bg-success/10 text-success; }
   .badge-danger  { @apply bg-danger/10 text-danger; }
   .badge-warning { @apply bg-warning/10 text-warning; }
   .badge-neutral { @apply bg-neutral/10 text-neutral; }
 
   /* Tables */
-  .data-table    { @apply w-full text-sm text-left; }
-  .data-table th { @apply px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-muted border-b border-line; }
-  .data-table td { @apply px-4 py-3 border-b border-line; }
+  .data-table { @apply w-full border-collapse text-left text-sm; }
+  .data-table th { @apply border-b border-line bg-slate-50/80 px-5 py-3.5 text-[9px] font-semibold uppercase tracking-[0.13em] text-ink-muted; }
+  .data-table td { @apply border-b border-line/80 px-5 py-3.5 text-[13px] text-slate-600; }
+  .data-table tbody tr { @apply transition-colors; }
+  .data-table tbody tr:hover { @apply bg-brand-50/40; }
+  .data-table tbody tr:last-child td { @apply border-b-0; }
+  .data-table td.font-medium { @apply font-semibold text-ink; }
+  .data-table .btn { @apply min-h-8 px-3 py-1.5 text-xs; }
+
+  dialog { @apply rounded-2xl border border-line bg-surface text-ink shadow-2xl; }
+  dialog::backdrop { @apply bg-slate-950/50; backdrop-filter: blur(3px); }
+
+  .monitor-slot { @apply min-h-28 rounded-xl border p-4 transition-colors; }
+  .monitor-slot-number { @apply text-lg font-semibold tracking-tight; }
+  .monitor-slot-indicator { @apply h-2.5 w-2.5 rounded-full; }
+  .monitor-slot-available { @apply border-emerald-200 bg-emerald-50 text-emerald-900; }
+  .monitor-slot-available .monitor-slot-indicator { @apply bg-emerald-500; }
+  .monitor-slot-occupied { @apply border-rose-200 bg-rose-50 text-rose-900; }
+  .monitor-slot-occupied .monitor-slot-indicator { @apply bg-rose-500; }
+  .monitor-slot-reserved { @apply border-amber-200 bg-amber-50 text-amber-900; }
+  .monitor-slot-reserved .monitor-slot-indicator { @apply bg-amber-500; }
+  .monitor-slot-maintenance { @apply border-slate-200 bg-slate-100 text-slate-700; }
+  .monitor-slot-maintenance .monitor-slot-indicator { @apply bg-slate-500; }
+  .report-bar-track { @apply h-2.5 overflow-hidden rounded-full bg-slate-100; }
+  .report-bar { @apply block h-full rounded-full transition-[width] duration-300; }
+  .report-bar-success { @apply bg-emerald-500; }
+  .report-bar-danger { @apply bg-rose-500; }
+  .report-bar-warning { @apply bg-amber-500; }
+  .report-bar-neutral { @apply bg-slate-500; }
+  .report-bar-brand { @apply bg-brand-600; }
+}
+
+@media (max-width: 900px) {
+  .app-sidebar { @apply w-56; }
+  .app-header, .app-main { @apply px-5; }
+}
+
+@media (max-width: 680px) {
+  .app-shell { @apply flex-col; }
+  .app-sidebar { @apply w-full; }
+  .app-brand { @apply h-14; }
+  .app-brand-mark { @apply h-8 w-8 rounded-lg text-base; }
+  .app-nav-label, .app-sidebar-footer, .app-nav-group { @apply hidden; }
+  .app-nav {
+    @apply flex max-h-16 flex-none gap-1 overflow-x-auto overflow-y-hidden border-t border-white/10 px-3 py-2;
+    scrollbar-width: thin;
+  }
+  .app-nav-link { @apply min-h-10 flex-none whitespace-nowrap px-3 text-xs; }
+  .app-nav-mark { @apply hidden; }
+  .app-nav-indicator { @apply hidden; }
+  .app-nav-link.is-active { @apply rounded-lg; box-shadow: inset 0 -2px #34d399; }
+  .app-header { @apply min-h-[4.75rem] gap-3 px-4; }
+  .app-page-heading h1 { @apply text-lg; }
+  .app-eyebrow { @apply text-[8px]; }
+  .app-avatar { @apply hidden; }
+  .app-account { @apply gap-2; }
+  .app-account-copy { @apply max-w-24; }
+  .app-account-name { @apply truncate text-[11px]; }
+  .app-account form { @apply ml-0 pl-2; }
+  .app-logout { @apply min-h-8 px-2.5 text-xs; }
+  .app-main { @apply px-4 py-5; }
+  .app-footer { @apply gap-2 px-4 text-[9px]; }
+  .app-content .grid { @apply gap-3; }
+  .app-content .card { @apply p-4; }
+  .app-content .card.p-0 { @apply p-0; }
+  .app-content .data-table th, .app-content .data-table td { @apply px-3 py-3; }
+  .app-content form.flex { @apply w-full; }
+  .app-content form.flex .input { @apply min-w-0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

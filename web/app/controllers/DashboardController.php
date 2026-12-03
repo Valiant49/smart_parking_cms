@@ -8,6 +8,7 @@ class DashboardController extends Controller {
             'title' => 'Dashboard',
             'summary' => $data->summary(),
             'recentEvents' => $data->recentEvents(),
+            'unauthorizedEvents' => $data->recentDeniedEvents(),
         ]);
     }
 }

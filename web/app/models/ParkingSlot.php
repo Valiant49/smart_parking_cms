@@ -2,6 +2,11 @@
 class ParkingSlot extends Model {
     protected string $table = 'parking_slots';
     protected string $primaryKey = 'slot_id';
+    protected array $fillable = [
+        'slot_number',
+        'sensor_id',
+        'status',
+    ];
 
     public function search(string $term = ''): array {
         $like = '%' . $term . '%';

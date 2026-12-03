@@ -2,6 +2,16 @@
 class EntryExitLog extends Model {
     protected string $table = 'entry_exit_logs';
     protected string $primaryKey = 'log_id';
+    protected array $fillable = [
+        'card_uid_scanned',
+        'card_id',
+        'vehicle_id',
+        'record_id',
+        'device_id',
+        'event_type',
+        'access_result',
+        'denial_reason',
+    ];
 
     public function search(array $filters): array {
         $conditions = [];

@@ -61,6 +61,7 @@ $router->get('/dashboard', 'DashboardController@index');
 
 // ---- Monitoring ----
 $router->get('/monitoring', 'MonitoringController@index');
+$router->get('/monitoring/status', 'MonitoringController@status');
 
 // ---- Entry/Exit Logs (read-only) ----
 $router->get('/logs', 'LogController@index');
@@ -73,6 +74,7 @@ $router->get('/reports', 'ReportController@index');
 
 // ---- Notifications (read-only) ----
 $router->get('/notifications', 'NotificationController@index');
+$router->post('/notifications/read-state/{id}', 'NotificationController@updateReadState');
 
 // ---- Devices ----
 $router->get('/devices',              'DeviceController@index');
@@ -98,6 +100,7 @@ $router->post('/rfid-cards/store',       'RfidCardController@store');
 $router->get('/rfid-cards/edit/{id}',    'RfidCardController@edit');
 $router->post('/rfid-cards/update/{id}', 'RfidCardController@update');
 $router->post('/rfid-cards/delete/{id}', 'RfidCardController@delete');
+$router->post('/rfid-cards/status/{id}', 'RfidCardController@updateStatus');
 
 // ---- Parking Slots ----
 $router->get('/slots',              'SlotController@index');
@@ -120,6 +123,8 @@ $router->get('/api/health', 'Api/StatusController@health');
 $router->get('/api/status', 'Api/StatusController@index');
 $router->post('/api/heartbeat', 'Api/HeartbeatController@store');
 $router->post('/api/rfid/scan', 'Api/RfidScanController@store');
+$router->post('/api/rfid-scan', 'Api/RfidScanController@store');
+$router->post('/api/slot-update', 'Api/SlotUpdateController@store');
 $router->post('/api/slots/update', 'Api/SlotUpdateController@store');
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/ApiController.php';
+require_once __DIR__ . '/../../services/AccessService.php';
 
 class RfidScanController extends ApiController {
     public function store(): void {
@@ -17,7 +18,11 @@ class RfidScanController extends ApiController {
 
         $api = new DeviceApi();
         $api->heartbeat((int) $device['device_id'], null, (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
-        $decision = $api->processRfidScan((int) $device['device_id'], $uid, $eventType);
+        $decision = (new AccessService())->processRfidScan(
+            (int) $device['device_id'],
+            $uid,
+            $eventType
+        );
 
         $this->json(['ok' => true] + $decision);
     }

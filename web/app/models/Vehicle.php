@@ -2,6 +2,17 @@
 class Vehicle extends Model {
     protected string $table = 'vehicles';
     protected string $primaryKey = 'vehicle_id';
+    protected array $fillable = [
+        'plate_number',
+        'vehicle_type',
+        'brand',
+        'model',
+        'color',
+        'owner_name',
+        'owner_contact',
+        'status',
+        'registered_by',
+    ];
 
     public function search(string $term = ''): array {
         $like = '%' . $term . '%';

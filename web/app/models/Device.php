@@ -2,6 +2,16 @@
 class Device extends Model {
     protected string $table = 'device_management';
     protected string $primaryKey = 'device_id';
+    protected array $fillable = [
+        'device_name',
+        'device_type',
+        'location',
+        'api_key',
+        'ip_address',
+        'firmware_version',
+        'status',
+        'installed_at',
+    ];
 
     public function search(string $term = '', string $type = '', string $status = ''): array {
         $sql = "SELECT device_id, device_name, device_type, location, ip_address,

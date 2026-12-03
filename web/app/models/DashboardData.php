@@ -14,6 +14,9 @@ class DashboardData extends Model {
                 "SELECT COUNT(*) FROM vehicles
                  WHERE archived_at IS NULL AND status = 'active'"
             )->fetchColumn(),
+            'total_transactions' => (int) $this->query(
+                "SELECT COUNT(*) FROM parking_records"
+            )->fetchColumn(),
             'active_sessions' => (int) $this->query(
                 "SELECT COUNT(*) FROM parking_records WHERE status = 'active'"
             )->fetchColumn(),
@@ -38,6 +41,19 @@ class DashboardData extends Model {
              FROM entry_exit_logs l
              LEFT JOIN vehicles v ON v.vehicle_id = l.vehicle_id
              LEFT JOIN device_management d ON d.device_id = l.device_id
+             ORDER BY l.logged_at DESC, l.log_id DESC
+             LIMIT 5"
+        )->fetchAll();
+    }
+
+    public function recentDeniedEvents(): array {
+        return $this->query(
+            "SELECT l.logged_at, l.event_type, l.card_uid_scanned, l.denial_reason,
+                    v.plate_number, d.device_name
+             FROM entry_exit_logs l
+             LEFT JOIN vehicles v ON v.vehicle_id = l.vehicle_id
+             LEFT JOIN device_management d ON d.device_id = l.device_id
+             WHERE l.access_result = 'denied'
              ORDER BY l.logged_at DESC, l.log_id DESC
              LIMIT 5"
         )->fetchAll();

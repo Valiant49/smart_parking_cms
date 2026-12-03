@@ -22,6 +22,14 @@ $recordStatusClasses = [
         <?php endforeach; ?>
       </select>
     </div>
+    <div>
+      <label class="label" for="record-from">From</label>
+      <input class="input" type="date" id="record-from" name="from" value="<?= e($filters['from']) ?>">
+    </div>
+    <div>
+      <label class="label" for="record-to">To</label>
+      <input class="input" type="date" id="record-to" name="to" value="<?= e($filters['to']) ?>">
+    </div>
     <button class="btn btn-primary">Filter records</button>
     <a href="/records" class="btn btn-secondary">Clear</a>
   </form>

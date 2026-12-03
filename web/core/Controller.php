@@ -1,6 +1,11 @@
 <?php
 class Controller {
     protected function view(string $view, array $data = []) {
+        if (empty($data['bare']) && Auth::check() && !isset($data['unreadNotificationCount'])) {
+            require_once __DIR__ . '/../app/models/Notification.php';
+            $user = Auth::user();
+            $data['unreadNotificationCount'] = (new Notification())->unreadCount((int) $user['id']);
+        }
         extract($data);
         require __DIR__ . '/../app/views/layouts/header.php';
         require __DIR__ . "/../app/views/$view.php";

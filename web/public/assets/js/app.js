@@ -8,6 +8,7 @@ document.addEventListener('click', function (event) {
   const userCreateLink = target.closest('[data-user-create]');
   const archiveButton = target.closest('[data-archive-trigger]');
   const keyProvisionForm = target.closest('[data-key-provision]');
+  const cardStatusForm = target.closest('[data-card-status-form]');
   const dialog = document.getElementById('device-edit-dialog');
   const form = document.getElementById('device-edit-form');
   const createDialog = document.getElementById('device-create-dialog');
@@ -21,6 +22,15 @@ document.addEventListener('click', function (event) {
       !window.confirm('Create a new device key? Any existing key for this device will stop working.')) {
     event.preventDefault();
     return;
+  }
+
+  if (cardStatusForm instanceof HTMLFormElement) {
+    const status = cardStatusForm.dataset.cardStatus === 'lost' ? 'lost' : 'blocked';
+    const uid = cardStatusForm.dataset.cardUid || 'this card';
+    if (!window.confirm('Mark ' + uid + ' as ' + status + '? It will be denied at the gate.')) {
+      event.preventDefault();
+      return;
+    }
   }
 
   if (editLink && dialog instanceof HTMLDialogElement && form instanceof HTMLFormElement) {

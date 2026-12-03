@@ -18,6 +18,7 @@ class StatusController extends ApiController {
             null,
             (string) ($_SERVER['REMOTE_ADDR'] ?? '')
         );
+        $api->markStaleDevicesOffline();
         $status = $api->systemStatus();
 
         $this->json([

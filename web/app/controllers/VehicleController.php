@@ -109,8 +109,10 @@ class VehicleController extends Controller {
 
     private function validatedInput(): array|string {
         $vehicle = $this->submittedInput();
-        if ($vehicle['plate_number'] === '' || strlen($vehicle['plate_number']) > 20) {
-            return 'Plate number is required and must be 20 characters or fewer.';
+        if ($vehicle['plate_number'] === ''
+            || strlen($vehicle['plate_number']) > 20
+            || !preg_match('/^[A-Z0-9]+(?:[ -][A-Z0-9]+)*$/', $vehicle['plate_number'])) {
+            return 'Enter a plate number using letters, numbers, and optional single spaces or hyphens (20 characters or fewer).';
         }
         if ($vehicle['owner_name'] === '' || strlen($vehicle['owner_name']) > 100) {
             return 'Owner name is required and must be 100 characters or fewer.';
