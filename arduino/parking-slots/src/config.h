@@ -1,6 +1,6 @@
 #pragma once
 
-constexpr uint8_t NUM_SLOTS = 2;
+constexpr uint8_t NUM_SLOTS = 5;
 
 constexpr uint8_t PIN_US_TRIG[] = {2, 4, 6, 8, 10, 12};
 constexpr uint8_t PIN_US_ECHO[] = {3, 5, 7, 9, 11, 13};
