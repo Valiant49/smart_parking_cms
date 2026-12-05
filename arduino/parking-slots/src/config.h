@@ -12,3 +12,8 @@ constexpr uint8_t PIN_SR_LATCH = A2;
 constexpr uint8_t  SLOT_OCCUPIED_CM    = 10;   // closer than this = car present
 constexpr uint8_t  SLOT_DEBOUNCE_READS = 3;    // same result N times before changing state
 constexpr unsigned long SLOT_PING_MS   = 60;   // gap between pings (one sensor at a time)
+
+constexpr uint8_t PIN_ESP_RX = A4;   // unused, required by SoftwareSerial
+constexpr uint8_t PIN_ESP_TX = A3;
+constexpr unsigned long ESP_BAUD = 9600;
+constexpr unsigned long SLOT_HEARTBEAT_MS = 30000;

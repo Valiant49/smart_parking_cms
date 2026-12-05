@@ -7,6 +7,8 @@ const char* WIFI_PASS = "24418A001002";
 const char* SCAN_URL  = "http://192.168.0.4/parking/api/scan.php";  // your PC's LAN IP
 const char* API_KEY   = "change-me";                                  // must match scan.php
 
+const char* SLOTS_URL = "http://192.168.0.4/parking/api/slots.php";
+
 static void reply(char verdict, int gate) {
   Serial1.print(verdict);
   Serial1.println(gate);
@@ -23,18 +25,19 @@ void setup() {
   Serial.begin(115200);
   Serial1.begin(9600, SERIAL_8N1, 16, 17);   // RX=16, TX=17
   Serial1.setTimeout(200);
+  Serial2.begin(9600, SERIAL_8N1, 4, -1);   // RX = GPIO4, no TX (slot Uno is send-only)
+  Serial2.setTimeout(200);
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   Serial.println("Connecting to Wi-Fi...");
 }
 
 void loop() {
-  static unsigned long lastBeat = 0;
-  if (millis() - lastBeat > 2000) {
-    lastBeat = millis();
-    Serial.printf("alive, wifi status=%d\n", WiFi.status());
-  }
-
+  // static unsigned long lastBeat = 0;
+  // if (millis() - lastBeat > 2000) {
+  //   lastBeat = millis();
+  //   Serial.printf("alive, wifi status=%d\n", WiFi.status());
+  // }
 
   // reconnect in the background, never block
   static unsigned long lastTry = 0;
@@ -43,6 +46,29 @@ void loop() {
   if (up && !wasUp) { Serial.print("Wi-Fi OK, IP: "); Serial.println(WiFi.localIP()); }
   wasUp = up;
   if (!up && millis() - lastTry > 5000) { lastTry = millis(); WiFi.reconnect(); }
+
+ if (Serial2.available()) {
+    String s = Serial2.readStringUntil('\n');
+    int sp = s.indexOf("L,");
+    if (sp >= 0) {
+      s = s.substring(sp + 2);
+      s.trim();
+      bool ok = s.length() >= 1 && s.length() <= 12;
+      for (size_t i = 0; i < s.length() && ok; i++) if (s[i] != '0' && s[i] != '1') ok = false;
+
+      if (ok && up) {
+        HTTPClient h2;
+        h2.setConnectTimeout(700);
+        h2.setTimeout(700);
+        h2.begin(SLOTS_URL);
+        h2.addHeader("Content-Type", "application/x-www-form-urlencoded");
+        int c = h2.POST("key=" + String(API_KEY) + "&state=" + s);
+        Serial.printf("slots %s -> HTTP %d\n", s.c_str(), c);
+        h2.end();
+      }
+    }
+  }
+
 
   if (!Serial1.available()) return;
   String line = Serial1.readStringUntil('\n');
