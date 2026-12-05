@@ -1,4 +1,8 @@
 <?php
+/**
+ * @var array  $vehicles
+ * @var string $search
+ */
 $statusClass = [
     'active'    => 'badge badge-success',
     'suspended' => 'badge badge-warning',
@@ -30,7 +34,7 @@ $statusClass = [
           <td><?= e(trim(($v['brand'] ?? '') . ' ' . ($v['model'] ?? '')) ?: ucfirst($v['vehicle_type'])) ?></td>
           <td><?= e($v['owner_contact'] ?? '-') ?></td>
           <td><span class="<?= $statusClass[$v['status']] ?? 'badge badge-neutral' ?>"><?= e($v['status']) ?></span></td>
-          <td class="text-right">
+          <td class="text-right whitespace-nowrap">
             <a href="/vehicles/edit/<?= (int) $v['vehicle_id'] ?>" class="btn btn-secondary">Edit</a>
             <button type="button" class="btn btn-danger" data-archive-trigger
                     data-archive-url="/vehicles/delete/<?= (int) $v['vehicle_id'] ?>"

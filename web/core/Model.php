@@ -1,22 +1,26 @@
 <?php
 class Model {
-    // Base class for all Models 
-    protected PDO $db;
-    protected string $table;          // each child sets this, e.g. 'vehicles'
+    protected string $table = '';
     protected string $primaryKey = 'id';
+    protected array  $fillable = [];       // columns allowed to be written
+    protected bool   $archivable = false;  // true = table has archived_at
+    private static ?PDO $pdo = null;
 
-    public function __construct() {
-        $c = require __DIR__ . '/../config/database.php';
-        $this->db = new PDO(
-            "mysql:host={$c['host']};dbname={$c['name']};charset=utf8mb4",
-            $c['user'], $c['pass'],
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
-        );
+    protected function db(): PDO {
+        if (self::$pdo === null) {
+            $c = require __DIR__ . '/../config/database.php';
+            self::$pdo = new PDO(
+                "mysql:host={$c['host']};dbname={$c['name']};charset=utf8mb4",
+                $c['user'], $c['pass'],
+                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+            );
+        }
+        return self::$pdo;
     }
 
     protected function query(string $sql, array $params = []): PDOStatement {
-        $stmt = $this->db->prepare($sql);         // prepared statements = no SQL injection
+        $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
         return $stmt;
     }

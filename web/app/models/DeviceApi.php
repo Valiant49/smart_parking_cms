@@ -57,7 +57,7 @@ class DeviceApi extends Model {
 
     public function markStaleDevicesOffline(int $timeoutSeconds = 120): int {
         $timeoutSeconds = max(1, $timeoutSeconds);
-        $this->db->beginTransaction();
+        $this->db()->beginTransaction();
         try {
             $staleDevices = $this->query(
                 "SELECT device_id, device_name
@@ -85,11 +85,11 @@ class DeviceApi extends Model {
                 );
             }
 
-            $this->db->commit();
+            $this->db()->commit();
             return count($staleDevices);
         } catch (Throwable $exception) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
+            if ($this->db()->inTransaction()) {
+                $this->db()->rollBack();
             }
             throw $exception;
         }
@@ -117,7 +117,7 @@ class DeviceApi extends Model {
     }
 
     public function updateSlotStatus(int $deviceId, string $newStatus): array|false {
-        $this->db->beginTransaction();
+        $this->db()->beginTransaction();
         try {
             $slot = $this->query(
                 "SELECT slot_id, slot_number, status
@@ -128,12 +128,12 @@ class DeviceApi extends Model {
             )->fetch();
 
             if (!$slot) {
-                $this->db->rollBack();
+                $this->db()->rollBack();
                 return false;
             }
 
             if ($slot['status'] === 'maintenance') {
-                $this->db->rollBack();
+                $this->db()->rollBack();
                 return [
                     'error' => 'slot_maintenance',
                     'slot_number' => $slot['slot_number'],
@@ -142,7 +142,7 @@ class DeviceApi extends Model {
             }
 
             if ($slot['status'] === 'reserved' && $newStatus === 'available') {
-                $this->db->commit();
+                $this->db()->commit();
                 return [
                     'applied' => false,
                     'slot_number' => $slot['slot_number'],
@@ -156,7 +156,7 @@ class DeviceApi extends Model {
                  WHERE slot_id = ? AND archived_at IS NULL",
                 [$newStatus, $slot['slot_id']]
             );
-            $this->db->commit();
+            $this->db()->commit();
 
             return [
                 'applied' => true,
@@ -164,8 +164,8 @@ class DeviceApi extends Model {
                 'status' => $newStatus,
             ];
         } catch (Throwable $exception) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
+            if ($this->db()->inTransaction()) {
+                $this->db()->rollBack();
             }
             throw $exception;
         }
