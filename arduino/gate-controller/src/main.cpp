@@ -7,10 +7,57 @@
 #include "display.h"
 #include "buzzer.h"
 #include "rfid.h"
+#include "comms.h"
 
 bool isAuthorized(uint8_t gate);
 
 static bool wasEntryOpen = false;
+
+static bool          pending[2]  = {false, false};
+static unsigned long askedAt[2]  = {0, 0};
+
+static void grantAccess(uint8_t gate) {
+  barrierOpen(gate);
+  displayText("Welcome", "Access OK");
+  buzzerVehicleDetected();
+}
+
+static void denyAccess(uint8_t gate) {
+  displayText("Access", "DENIED");
+  buzzerAccessDenied();
+}
+
+static void handleScan(uint8_t gate) {
+  if (pending[gate]) return;                       // already waiting on the server
+  if (barrierIsOpen(gate)) {
+    displayText("Gate busy", "Please wait");
+    return;
+  }
+  char uid[21];
+  rfidUidString(gate, uid);
+  commsSendScan(gate, uid);
+  askedAt[gate] = millis();
+  pending[gate] = true;
+  displayText("Checking...", "");
+}
+
+static void handleReplies() {
+  uint8_t g; char v;
+  while (commsPollReply(g, v)) {
+    if (!pending[g]) continue;
+    pending[g] = false;
+    if (v == 'A')      grantAccess(g);
+    else if (v == 'D') denyAccess(g);
+    else               isAuthorized(g) ? grantAccess(g) : denyAccess(g);  // 'F'
+  }
+  // timeout fallback: the ESP32 never answered
+  for (uint8_t i = 0; i < 2; i++) {
+    if (pending[i] && millis() - askedAt[i] > AUTH_TIMEOUT_MS) {
+      pending[i] = false;
+      isAuthorized(i) ? grantAccess(i) : denyAccess(i);
+    }
+  }
+}
 
 void setup()
 {
@@ -22,6 +69,7 @@ void setup()
   buzzerInit();
   displayText("Welcome!", "");
   rfidInit();
+  commsInit();
 }
 
 void loop()
@@ -33,70 +81,25 @@ void loop()
   static bool wasAtEntry = false;
   static bool wasAtExit = false;
   bool entryOpen = barrierIsOpen(GATE_ENTRY);
+  // bool exitOpen = barrierIsOpen(GATE_EXIT);
+  // 1. Card scans go to the ESP32 / CMS
+  if (rfidCardScanned(GATE_ENTRY)) handleScan(GATE_ENTRY);
+  if (rfidCardScanned(GATE_EXIT))  handleScan(GATE_EXIT);
 
-  // in loop(), after rfidUpdate():
-  if (rfidCardScanned(GATE_ENTRY))
-  {
-    if (entryOpen)
-    {
-      displayText("Gate busy", "Please wait");
-    }
-    else if (isAuthorized(GATE_ENTRY))
-    {
-      barrierOpen(GATE_ENTRY);
-      displayText("Welcome", "Access OK");
-      buzzerVehicleDetected();
-    }
-    else
-    {
-      displayText("Access", "DENIED");
-      buzzerAccessDenied(); // replaces your serial 'd' placeholder
-    }
-  }
+  // 2. Verdicts coming back (plus timeout feedback)
+  handleReplies();
 
-  if (rfidCardScanned(GATE_EXIT))
-  {
-    if (entryOpen)
-    {
-      displayText("Gate busy", "Please wait");
-    }
-    else if (isAuthorized(GATE_EXIT))
-    {
-      barrierOpen(GATE_EXIT);
-      displayText("Welcome", "Access OK");
-      buzzerVehicleDetected();
-    }
-    else
-    {
-      displayText("Access", "DENIED");
-      buzzerAccessDenied(); // replaces your serial 'd' placeholder
-    }
-  }
-
+  // 3. IR prompts and the gate-closed message (unchanged)
   bool atEntry = vehicleAtGate(GATE_ENTRY);
-  bool atExit = vehicleAtGate(GATE_EXIT);
+  bool atExit  = vehicleAtGate(GATE_EXIT);
 
-  if (atEntry && !wasAtEntry)
-  {
-    // barrierOpen(GATE_ENTRY);
-    displayText("Please tap", "your card.");
-    // buzzerVehicleDetected();
-  }
+  if (atEntry && !wasAtEntry) displayText("Please tap", "your card.");
+  if (atExit  && !wasAtExit)  displayText("Please tap", "your card.");
 
-  if (wasEntryOpen && !entryOpen)
-  { // was open, now closed
-    displayText("Gate closed.", "Welcome!");
-  }
+  if (wasEntryOpen && !entryOpen) displayText("Gate closed.", "Welcome!");
 
-  if (atExit && !wasAtExit)
-  {
-    // barrierOpen(GATE_EXIT);
-    displayText("Please tap", "your card.");
-    // buzzerVehicleDetected();
-  }
-
-  wasAtEntry = atEntry;
-  wasAtExit = atExit;
+  wasAtEntry   = atEntry;
+  wasAtExit    = atExit;
   wasEntryOpen = entryOpen;
 
   delay(50);
@@ -112,3 +115,23 @@ bool isAuthorized(uint8_t gate)
   }
   return false;
 }
+
+// ---------------------------------------
+// Test Sketch
+
+// #include <Arduino.h>
+// #include <SoftwareSerial.h>
+
+// SoftwareSerial esp(A0, A1);   // RX, TX
+
+// void setup() 
+// { 
+//   Serial.begin(9600);
+//   esp.begin(9600); 
+// }
+
+// void loop() {
+//   esp.println("S,0,TEST1234");
+//   delay(1000);
+//   while (esp.available()) Serial.write(esp.read());
+// }

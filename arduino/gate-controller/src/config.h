@@ -14,11 +14,6 @@ constexpr uint8_t PIN_RFID_SS_EXIT   = 7;
 constexpr uint8_t PIN_RFID_RST_EXIT  = 6;
 
 
-// constexpr uint8_t PIN_RFID_SS_ENTRY  = 7;
-// constexpr uint8_t PIN_RFID_RST_ENTRY = 6;
-// constexpr uint8_t PIN_RFID_SS_EXIT   = 10;
-// constexpr uint8_t PIN_RFID_RST_EXIT  = 9;
-
 // TEMPORARY authorized list (replace later with the CMS database)
 constexpr uint8_t AUTH_UIDS[][4] = {
   {0x91, 0x62, 0x05, 0xb1},   // 1
@@ -59,10 +54,12 @@ constexpr uint8_t LCD_ADDR = 0x27;             // some modules use 0x3F
 constexpr uint8_t LCD_COLS = 16;
 constexpr uint8_t LCD_ROWS = 2;
 
-// ---------- ESP8266/ESP32 link ----------
-// Serial1 on Mega: TX1=18, RX1=19 (fixed)
-#define ESP_SERIAL Serial1
-constexpr unsigned long ESP_BAUD = 115200;
+
+// ---------- ESP32 Link -------
+constexpr uint8_t PIN_ESP_RX = A0;
+constexpr uint8_t PIN_ESP_TX = A1;
+constexpr unsigned long ESP_BAUD = 9600;
+constexpr unsigned long AUTH_TIMEOUT_MS = 1500;
 
 // ---------- Debug ----------
 constexpr unsigned long DEBUG_BAUD = 115200;
