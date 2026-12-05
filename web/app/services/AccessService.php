@@ -1,7 +1,7 @@
 <?php
 class AccessService extends Model {
     public function processRfidScan(int $deviceId, string $uid, string $eventType): array {
-        $this->db->beginTransaction();
+        $this->db()->beginTransaction();
         try {
             $card = $this->query(
                 "SELECT c.card_id, c.card_uid, c.vehicle_id, c.status AS card_status,
@@ -65,7 +65,7 @@ class AccessService extends Model {
                                  VALUES (?, ?, ?, CURRENT_TIMESTAMP, 'active')",
                                 [$vehicleId, $cardId, $slot['slot_id']]
                             );
-                            $recordId = (int) $this->db->lastInsertId();
+                            $recordId = (int) $this->db()->lastInsertId();
                         } catch (PDOException $exception) {
                             $isDuplicate = $exception->getCode() === '23000'
                                 && isset($exception->errorInfo[1])
@@ -127,13 +127,13 @@ class AccessService extends Model {
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 [$uid, $cardId, $vehicleId, $recordId, $deviceId, $eventType, $accessResult, $denialReason]
             );
-            $logId = (int) $this->db->lastInsertId();
+            $logId = (int) $this->db()->lastInsertId();
 
             if ($denialReason !== null) {
                 $this->createDenialNotification($deviceId, $logId, $uid, $eventType, $denialReason);
             }
 
-            $this->db->commit();
+            $this->db()->commit();
 
             return [
                 'access' => $accessResult,
@@ -144,8 +144,8 @@ class AccessService extends Model {
                 'log_id' => $logId,
             ];
         } catch (Throwable $exception) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
+            if ($this->db()->inTransaction()) {
+                $this->db()->rollBack();
             }
             throw $exception;
         }
