@@ -1,9 +1,11 @@
 <?php if (!empty($bare)): ?>
 </main>
 <?php else: ?>
+      </div>
     </main>
-    <footer class="px-6 py-3 text-xs text-ink-muted border-t border-line">
-      Smart Parking Management System
+    <footer class="app-footer">
+      <span>Parkwise <span aria-hidden="true">·</span> Smart Parking Operations</span>
+      <span>Management console</span>
     </footer>
   </div>
 </div>

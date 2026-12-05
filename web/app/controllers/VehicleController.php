@@ -2,122 +2,152 @@
 require_once __DIR__ . '/../models/Vehicle.php';
 
 class VehicleController extends Controller {
-    public const TYPES    = ['car', 'motorcycle', 'suv', 'van', 'truck', 'other'];
-    public const STATUSES = ['active', 'suspended', 'blocked'];
+    private const TYPES = ['car', 'motorcycle', 'suv', 'van', 'truck', 'other'];
+    private const STATUSES = ['active', 'suspended', 'blocked'];
 
-    public function index() {
-        $q = trim($_GET['q'] ?? '');
-        $m = new Vehicle;
-
+    public function index(): void {
+        $term = trim((string) ($_GET['q'] ?? ''));
         $this->view('vehicles/index', [
-            'title'    => 'Vehicles',
-            'vehicles' => $q !== '' ? $m->search($q) : $m->all(),
-            'q'        => $q,
+            'title' => 'Vehicles',
+            'vehicles' => (new Vehicle())->search($term),
+            'search' => $term,
         ]);
     }
 
-    public function create() {
+    public function create(): void {
         $this->view('vehicles/create', [
-            'title'   => 'Add Vehicle',
-            'vehicle' => ['vehicle_type' => 'car', 'status' => 'active'],
-            'errors'  => [],
+            'title' => 'Add Vehicle',
+            'vehicle' => $this->emptyVehicle(),
+            'types' => self::TYPES,
+            'statuses' => self::STATUSES,
+            'error' => null,
         ]);
     }
 
-    public function store() {
-        $m      = new Vehicle;
-        $data   = $this->input();
-        $errors = $this->validate($data, $m);
-
-        if ($errors) {
-            http_response_code(422);
-            return $this->view('vehicles/create', [
-                'title' => 'Add Vehicle', 'vehicle' => $data, 'errors' => $errors,
-            ]);
+    public function store(): void {
+        $vehicle = $this->validatedInput();
+        if (is_string($vehicle)) {
+            $this->showForm('vehicles/create', 'Add Vehicle', $this->submittedInput(), $vehicle, 422);
+            return;
         }
 
-        $m->create($data);
+        $model = new Vehicle();
+        if ($model->plateExists($vehicle['plate_number'])) {
+            $this->showForm('vehicles/create', 'Add Vehicle', $vehicle, 'That plate number is already in use.', 422);
+            return;
+        }
+
+        try {
+            $model->create($vehicle);
+        } catch (PDOException $exception) {
+            if ($exception->getCode() !== '23000') throw $exception;
+            $this->showForm('vehicles/create', 'Add Vehicle', $vehicle, 'That plate number is already in use.', 422);
+            return;
+        }
         $this->redirect('/vehicles');
     }
 
-    public function edit($id) {
-        $vehicle = (new Vehicle)->find($id);
-        if (!$vehicle) $this->notFound();
+    public function edit(string $id): void {
+        $vehicle = (new Vehicle())->findActive($this->recordId($id));
+        if (!$vehicle) {
+            http_response_code(404);
+            exit('Vehicle not found');
+        }
+        $this->showForm('vehicles/edit', 'Edit Vehicle', $vehicle, null);
+    }
 
-        $this->view('vehicles/edit', [
-            'title' => 'Edit Vehicle', 'vehicle' => $vehicle, 'errors' => [],
+    public function update(string $id): void {
+        $vehicleId = $this->recordId($id);
+        $model = new Vehicle();
+        $existing = $model->findActive($vehicleId);
+        if (!$existing) {
+            http_response_code(404);
+            exit('Vehicle not found');
+        }
+
+        $vehicle = $this->validatedInput();
+        if (is_string($vehicle)) {
+            $this->showForm('vehicles/edit', 'Edit Vehicle', array_merge($existing, $this->submittedInput()), $vehicle, 422);
+            return;
+        }
+        if ($model->plateExists($vehicle['plate_number'], $vehicleId)) {
+            $this->showForm('vehicles/edit', 'Edit Vehicle', array_merge($existing, $vehicle), 'That plate number is already in use.', 422);
+            return;
+        }
+
+        try {
+            $model->update($vehicleId, $vehicle);
+        } catch (PDOException $exception) {
+            if ($exception->getCode() !== '23000') throw $exception;
+            $this->showForm('vehicles/edit', 'Edit Vehicle', array_merge($existing, $vehicle), 'That plate number is already in use.', 422);
+            return;
+        }
+        $this->redirect('/vehicles');
+    }
+
+    public function delete(string $id): void {
+        $vehicleId = $this->recordId($id);
+        $model = new Vehicle();
+        if (!$model->findActive($vehicleId)) {
+            http_response_code(404);
+            exit('Vehicle not found');
+        }
+        $model->archive($vehicleId);
+        $this->redirect('/vehicles');
+    }
+
+    private function showForm(string $view, string $title, array $vehicle, ?string $error, int $status = 200): void {
+        http_response_code($status);
+        $this->view($view, [
+            'title' => $title,
+            'vehicle' => $vehicle,
+            'types' => self::TYPES,
+            'statuses' => self::STATUSES,
+            'error' => $error,
         ]);
     }
 
-    public function update($id) {
-        $m = new Vehicle;
-        if (!$m->find($id)) $this->notFound();
-
-        $data   = $this->input();
-        $errors = $this->validate($data, $m, $id);
-
-        if ($errors) {
-            http_response_code(422);
-            $data['vehicle_id'] = $id;
-            return $this->view('vehicles/edit', [
-                'title' => 'Edit Vehicle', 'vehicle' => $data, 'errors' => $errors,
-            ]);
+    private function validatedInput(): array|string {
+        $vehicle = $this->submittedInput();
+        if ($vehicle['plate_number'] === ''
+            || strlen($vehicle['plate_number']) > 20
+            || !preg_match('/^[A-Z0-9]+(?:[ -][A-Z0-9]+)*$/', $vehicle['plate_number'])) {
+            return 'Enter a plate number using letters, numbers, and optional single spaces or hyphens (20 characters or fewer).';
         }
-
-        $m->update($id, $data);
-        $this->redirect('/vehicles');
+        if ($vehicle['owner_name'] === '' || strlen($vehicle['owner_name']) > 100) {
+            return 'Owner name is required and must be 100 characters or fewer.';
+        }
+        if (!in_array($vehicle['vehicle_type'], self::TYPES, true)) return 'Choose a valid vehicle type.';
+        if (!in_array($vehicle['status'], self::STATUSES, true)) return 'Choose a valid vehicle status.';
+        foreach (['brand' => 50, 'model' => 50, 'color' => 30, 'owner_contact' => 30] as $field => $limit) {
+            if (strlen($vehicle[$field]) > $limit) return ucfirst(str_replace('_', ' ', $field)) . " must be $limit characters or fewer.";
+            if ($vehicle[$field] === '') $vehicle[$field] = null;
+        }
+        return $vehicle;
     }
 
-    // Archives (never hard-deletes). Called by the modal's POST form.
-    public function delete($id) {
-        $m = new Vehicle;
-        if (!$m->find($id)) $this->notFound();
-
-        $m->archive($id);
-        $this->redirect('/vehicles');
+    private function submittedInput(): array {
+        return [
+            'plate_number' => strtoupper(trim((string) ($_POST['plate_number'] ?? ''))),
+            'vehicle_type' => trim((string) ($_POST['vehicle_type'] ?? 'car')),
+            'brand' => trim((string) ($_POST['brand'] ?? '')),
+            'model' => trim((string) ($_POST['model'] ?? '')),
+            'color' => trim((string) ($_POST['color'] ?? '')),
+            'owner_name' => trim((string) ($_POST['owner_name'] ?? '')),
+            'owner_contact' => trim((string) ($_POST['owner_contact'] ?? '')),
+            'status' => trim((string) ($_POST['status'] ?? 'active')),
+        ];
     }
 
-    // ---------- helpers ----------
-
-    private function input(): array {
-        $fields = ['plate_number', 'vehicle_type', 'brand', 'model',
-                   'color', 'owner_name', 'owner_contact', 'status'];
-        $d = [];
-        foreach ($fields as $f) {
-            $v = trim((string) ($_POST[$f] ?? ''));
-            $d[$f] = $v === '' ? null : $v;           // empty -> NULL
-        }
-        if ($d['plate_number'] !== null) $d['plate_number'] = strtoupper($d['plate_number']);
-        $d['vehicle_type'] ??= 'car';
-        $d['status']       ??= 'active';
-        return $d;
+    private function emptyVehicle(): array {
+        return $this->submittedInput();
     }
 
-    private function validate(array $d, Vehicle $m, $exceptId = null): array {
-        $e = [];
-
-        if (empty($d['plate_number'])) {
-            $e['plate_number'] = 'Plate number is required.';
-        } elseif (strlen($d['plate_number']) > 20) {
-            $e['plate_number'] = 'Plate number is too long (max 20).';
-        } elseif (!$m->isUnique('plate_number', $d['plate_number'], $exceptId)) {
-            $e['plate_number'] = 'This plate number is already registered (it may be archived).';
+    private function recordId(string $id): int {
+        if (!ctype_digit($id) || (int) $id < 1) {
+            http_response_code(404);
+            exit('Vehicle not found');
         }
-
-        if (empty($d['owner_name'])) {
-            $e['owner_name'] = 'Owner name is required.';
-        }
-        if (!in_array($d['vehicle_type'], self::TYPES, true)) {
-            $e['vehicle_type'] = 'Invalid vehicle type.';
-        }
-        if (!in_array($d['status'], self::STATUSES, true)) {
-            $e['status'] = 'Invalid status.';
-        }
-        return $e;
-    }
-
-    private function notFound() {
-        http_response_code(404);
-        exit('Vehicle not found');
+        return (int) $id;
     }
 }

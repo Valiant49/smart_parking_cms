@@ -1,7 +1,14 @@
 <?php
+require_once __DIR__ . '/../models/DashboardData.php';
+
 class DashboardController extends Controller {
     public function index() {
-        // No Auth::requireLogin() yet, on purpose.
-        $this->view('dashboard/index', ['title' => 'Dashboard']);
+        $data = new DashboardData();
+        $this->view('dashboard/index', [
+            'title' => 'Dashboard',
+            'summary' => $data->summary(),
+            'recentEvents' => $data->recentEvents(),
+            'unauthorizedEvents' => $data->recentDeniedEvents(),
+        ]);
     }
 }

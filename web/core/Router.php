@@ -1,5 +1,3 @@
-<!-- The routes are registered in public/index.php:-->
-
 <?php
 class Router {
     private array $routes = [];
@@ -17,6 +15,17 @@ class Router {
             if (preg_match($pattern, $path, $m)) {
                 array_shift($m);                                  // URL params
                 [$class, $action] = explode('@', $handler);
+
+                $controllerName = str_replace('\\', '/', $class);
+                $isApiController = strpos($controllerName, 'Api/') === 0;
+                $isApiRoute = $path === '/api' || strpos($path, '/api/') === 0;
+                if (!$isApiController && !$isApiRoute && $class !== 'AuthController') {
+                    if ($class === 'UserController') {
+                        Auth::requireRole('admin');
+                    } else {
+                        Auth::requireLogin();
+                    }
+                }
 
                 $file = __DIR__ . "/../app/controllers/$class.php";
                 if (!file_exists($file)) { http_response_code(500); exit("Controller file missing: $class"); }
