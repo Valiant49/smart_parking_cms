@@ -144,6 +144,47 @@ document.addEventListener('click', function (event) {
 });
 
 document.addEventListener('DOMContentLoaded', function () {
+  const esp32Statuses = document.querySelectorAll('[data-esp32-status]');
+  const esp32Label = document.querySelector('[data-esp32-label]');
+
+  async function refreshEsp32Status() {
+    if (!esp32Statuses.length || document.hidden) return;
+
+    try {
+      const response = await fetch('/monitoring/status', {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      });
+      if (!response.ok) throw new Error('ESP32 status request failed.');
+
+      const snapshot = await response.json();
+      if (snapshot.ok !== true || !Array.isArray(snapshot.devices)) {
+        throw new Error('Invalid ESP32 status response.');
+      }
+
+      const connected = snapshot.devices.some(function (device) {
+        return (device.device_type === 'controller' || device.device_type === 'rfid_reader') &&
+          device.status === 'online';
+      });
+
+      esp32Statuses.forEach(function (status) {
+        status.classList.toggle('is-offline', !connected);
+      });
+      if (esp32Label) {
+        esp32Label.textContent = connected ? 'ESP32 Connected' : 'ESP32 Disconnected';
+      }
+    } catch (error) {
+      esp32Statuses.forEach(function (status) {
+        status.classList.add('is-offline');
+      });
+      if (esp32Label) esp32Label.textContent = 'ESP32 Disconnected';
+    }
+  }
+
+  refreshEsp32Status();
+  window.setInterval(refreshEsp32Status, 5000);
+  document.addEventListener('visibilitychange', refreshEsp32Status);
+
   const dialog = document.getElementById('device-edit-dialog');
   if (dialog instanceof HTMLDialogElement &&
       dialog.dataset.open === 'true' &&

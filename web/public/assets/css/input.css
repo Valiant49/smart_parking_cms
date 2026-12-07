@@ -46,12 +46,14 @@
     z-index: 20;
   }
   .app-brand {
-    @apply flex h-[5.25rem] shrink-0 items-center gap-3 border-b border-white/10 px-5 text-white no-underline;
+    @apply flex h-[5.25rem] shrink-0 items-center gap-3 border-b border-white/10 px-4 text-white no-underline;
   }
   .app-brand-mark {
-    @apply grid h-10 w-10 place-items-center rounded-xl text-lg font-bold text-white;
-    background: linear-gradient(145deg, #34d399, #0d9488);
-    box-shadow: 0 6px 16px rgb(13 148 136 / 30%);
+    @apply grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white;
+  }
+  .app-brand-mark img {
+    @apply h-full w-full;
+    transform: scale(2.05);
   }
   .app-brand-copy { @apply flex min-w-0 flex-1 flex-col; }
   .app-brand-copy strong { @apply text-sm font-semibold tracking-wide; }
@@ -59,6 +61,14 @@
   .app-brand-status, .app-sidebar-footer-dot {
     @apply h-2 w-2 shrink-0 rounded-full bg-emerald-400;
     box-shadow: 0 0 0 4px rgb(52 211 153 / 12%);
+  }
+  .app-brand-status.is-offline {
+    @apply bg-red-500;
+    box-shadow: 0 0 0 4px rgb(239 68 68 / 16%), 0 0 12px rgb(239 68 68 / 85%);
+  }
+  .app-sidebar-footer-dot.is-offline {
+    @apply bg-red-500;
+    box-shadow: 0 0 0 4px rgb(239 68 68 / 16%), 0 0 10px rgb(239 68 68 / 75%);
   }
   .app-nav-label { @apply px-5 pb-2 pt-6 text-[9px] font-semibold tracking-[0.2em] text-slate-500; }
   .app-nav {

@@ -95,6 +95,16 @@ class DeviceApi extends Model {
         }
     }
 
+    public function esp32Connected(): bool {
+        return (bool) $this->query(
+            "SELECT COUNT(*)
+             FROM device_management
+             WHERE archived_at IS NULL
+               AND device_type IN ('controller', 'rfid_reader')
+               AND status = 'online'"
+        )->fetchColumn();
+    }
+
     public function systemStatus(): array {
         $counts = $this->query(
             "SELECT COUNT(*) AS total,

@@ -17,15 +17,25 @@ $path    = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
 $current = '/' . explode('/', $path)[0];     // "/vehicles/edit/5" -> "/vehicles"
 $currentUser = Auth::user();
 $lastGroup = null;
+
+require_once __DIR__ . '/../../models/DeviceApi.php';
+$deviceApi = new DeviceApi();
+$deviceApi->markStaleDevicesOffline();
+$esp32Connected = $deviceApi->esp32Connected();
 ?>
 <aside class="app-sidebar">
   <a class="app-brand" href="/dashboard">
-    <span class="app-brand-mark" aria-hidden="true">P</span>
+    <span class="app-brand-mark">
+      <img src="/assets/images/parkwise-logo.jpg" alt="Parkwise">
+    </span>
     <span class="app-brand-copy">
       <strong>Parkwise</strong>
       <small>CONTROL CENTER</small>
     </span>
-    <span class="app-brand-status" aria-label="System ready"></span>
+    <span class="app-brand-status<?= $esp32Connected ? '' : ' is-offline' ?>"
+          data-esp32-status
+          aria-label="<?= $esp32Connected ? 'ESP32 connected' : 'ESP32 disconnected' ?>"
+          title="<?= $esp32Connected ? 'ESP32 connected' : 'ESP32 disconnected' ?>"></span>
   </a>
   <div class="app-nav-label">NAVIGATION</div>
   <nav class="app-nav" aria-label="Main navigation">
@@ -45,7 +55,8 @@ $lastGroup = null;
     <?php endforeach; ?>
   </nav>
   <div class="app-sidebar-footer">
-    <span class="app-sidebar-footer-dot" aria-hidden="true"></span>
-    <span>Parking operations</span>
+    <span class="app-sidebar-footer-dot<?= $esp32Connected ? '' : ' is-offline' ?>"
+          data-esp32-status aria-hidden="true"></span>
+    <span data-esp32-label><?= $esp32Connected ? 'ESP32 Connected' : 'ESP32 Disconnected' ?></span>
   </div>
 </aside>
