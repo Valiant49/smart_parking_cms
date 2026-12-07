@@ -40,7 +40,7 @@
 
   .app-shell { @apply flex min-h-screen; }
   .app-sidebar {
-    @apply flex w-64 shrink-0 flex-col text-slate-300;
+    @apply fixed inset-y-0 left-0 flex h-screen w-64 shrink-0 flex-col text-slate-300;
     background: linear-gradient(180deg, #10232c 0%, #142d38 55%, #10232c 100%);
     box-shadow: 12px 0 34px rgb(15 35 44 / 8%);
     z-index: 20;
@@ -61,7 +61,11 @@
     box-shadow: 0 0 0 4px rgb(52 211 153 / 12%);
   }
   .app-nav-label { @apply px-5 pb-2 pt-6 text-[9px] font-semibold tracking-[0.2em] text-slate-500; }
-  .app-nav { @apply flex-1 space-y-1 overflow-y-auto px-3 pb-4; }
+  .app-nav {
+    @apply flex-1 space-y-1 overflow-y-auto px-3 pb-4;
+    scrollbar-width: none;
+  }
+  .app-nav::-webkit-scrollbar { display: none; }
   .app-nav-group { @apply px-3 pb-1 pt-5 text-[9px] font-semibold uppercase tracking-[0.17em] text-slate-500; }
   .app-nav-group:first-child { @apply pt-2; }
   .app-nav-link {
@@ -81,7 +85,7 @@
   .app-sidebar-footer { @apply flex items-center gap-3 border-t border-white/10 px-5 py-4 text-[11px] text-slate-400; }
   .app-sidebar-footer-dot { @apply h-1.5 w-1.5; box-shadow: none; }
 
-  .app-workspace { @apply flex min-w-0 flex-1 flex-col; }
+  .app-workspace { @apply ml-64 flex min-w-0 flex-1 flex-col; }
   .app-header {
     @apply sticky top-0 z-10 flex min-h-[5.25rem] items-center justify-between gap-5 border-b border-line/80 px-8;
     background: rgb(255 255 255 / 90%);
@@ -163,18 +167,20 @@
 
 @media (max-width: 900px) {
   .app-sidebar { @apply w-56; }
+  .app-workspace { @apply ml-56; }
   .app-header, .app-main { @apply px-5; }
 }
 
 @media (max-width: 680px) {
   .app-shell { @apply flex-col; }
-  .app-sidebar { @apply w-full; }
+  .app-sidebar { @apply relative inset-auto h-auto w-full; }
+  .app-workspace { @apply ml-0; }
   .app-brand { @apply h-14; }
   .app-brand-mark { @apply h-8 w-8 rounded-lg text-base; }
   .app-nav-label, .app-sidebar-footer, .app-nav-group { @apply hidden; }
   .app-nav {
     @apply flex max-h-16 flex-none gap-1 overflow-x-auto overflow-y-hidden border-t border-white/10 px-3 py-2;
-    scrollbar-width: thin;
+    scrollbar-width: none;
   }
   .app-nav-link { @apply min-h-10 flex-none whitespace-nowrap px-3 text-xs; }
   .app-nav-mark { @apply hidden; }
