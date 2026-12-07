@@ -9,7 +9,7 @@ constexpr uint8_t PIN_SR_DATA  = A0;
 constexpr uint8_t PIN_SR_CLOCK = A1;
 constexpr uint8_t PIN_SR_LATCH = A2;
 
-constexpr uint8_t  SLOT_OCCUPIED_CM    = 10;   // closer than this = car present
+constexpr uint8_t  SLOT_OCCUPIED_CM    = 7;   // closer than this = car present
 constexpr uint8_t  SLOT_DEBOUNCE_READS = 3;    // same result N times before changing state
 constexpr unsigned long SLOT_PING_MS   = 60;   // gap between pings (one sensor at a time)
 
