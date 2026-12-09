@@ -2,16 +2,13 @@
 
 #include <Arduino.h>
 
-// ---------- Capacity ----------
-constexpr uint8_t NUM_SLOTS = 6;
-constexpr uint8_t GATE_ENTRY = 0;
-constexpr uint8_t GATE_EXIT = 1;
+// // ---- Per-board settings: change these two, then upload ----
+#define GATE_ID 1          // 0 = entry Uno, 1 = exit Uno
+#define HAS_LCD 0          // 1 on the Uno with the LCD, 0 on the other
 
-// ---------- RFID (2x RC522, shared SPI: MOSI=11, MISO=12, SCK=13) ----------
-constexpr uint8_t PIN_RFID_SS_ENTRY  = 10;
-constexpr uint8_t PIN_RFID_RST_ENTRY = 9;
-constexpr uint8_t PIN_RFID_SS_EXIT   = 7;
-constexpr uint8_t PIN_RFID_RST_EXIT  = 6;
+// // ---- RFID (one RC522: SCK 13, MISO 12, MOSI 11) ----
+constexpr uint8_t PIN_RFID_SS  = 10;
+constexpr uint8_t PIN_RFID_RST = 9;
 
 
 // TEMPORARY authorized list (replace later with the CMS database)
@@ -30,15 +27,13 @@ constexpr uint8_t AUTH_UIDS[][4] = {
 constexpr uint8_t AUTH_UID_COUNT = sizeof(AUTH_UIDS) / sizeof(AUTH_UIDS[0]);
 
 // ---------- Servos (barriers) ----------
-constexpr uint8_t PIN_SERVO_ENTRY = 4;
-constexpr uint8_t PIN_SERVO_EXIT  = 5;
+constexpr uint8_t PIN_SERVO = 4;
+constexpr uint8_t PIN_IR    = 2;
 constexpr uint8_t SERVO_CLOSED_DEG = 0;
 constexpr uint8_t SERVO_OPEN_DEG   = 90;
 constexpr unsigned long GATE_OPEN_MS = 5000;   // auto-close timeout
 
 // ---------- IR sensors (vehicle detection at gates) ----------
-constexpr uint8_t PIN_IR_ENTRY = 2;
-constexpr uint8_t PIN_IR_EXIT  = 3;
 constexpr bool    IR_ACTIVE_LOW = true;        // most IR modules output LOW on detect
 
 // ---------- Buzzer ----------

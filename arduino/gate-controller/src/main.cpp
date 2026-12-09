@@ -1,121 +1,87 @@
 #include <Arduino.h>
 #include "config.h"
-
-// put function declarations here:
 #include "barrier.h"
 #include "vehicle_sensor.h"
-#include "display.h"
 #include "buzzer.h"
 #include "rfid.h"
 #include "comms.h"
+#if HAS_LCD
+#include "display.h"
+#endif
 
-bool isAuthorized(uint8_t gate);
-
-static bool wasEntryOpen = false;
-
-static bool          pending[2]  = {false, false};
-static unsigned long askedAt[2]  = {0, 0};
-
-static void grantAccess(uint8_t gate) {
-  barrierOpen(gate);
-  displayText("Welcome", "Access OK");
-  buzzerVehicleDetected();
+static void show(const char* a, const char* b) {
+#if HAS_LCD
+  displayText(a, b);
+#endif
 }
 
-static void denyAccess(uint8_t gate) {
-  displayText("Access", "DENIED");
-  buzzerAccessDenied();
+static bool pending = false;
+static unsigned long askedAt = 0;
+
+static bool isAuthorized() {
+  for (uint8_t i = 0; i < AUTH_UID_COUNT; i++)
+    if (rfidUidMatches(AUTH_UIDS[i])) return true;
+  return false;
 }
 
-static void handleScan(uint8_t gate) {
-  if (pending[gate]) return;                       // already waiting on the server
-  if (barrierIsOpen(gate)) {
-    displayText("Gate busy", "Please wait");
-    return;
-  }
+static void grant() { barrierOpen(); show("Welcome", "Access OK"); buzzerVehicleDetected(); }
+static void deny()  { show("Access", "DENIED"); buzzerAccessDenied(); }
+
+static void handleScan() {
+  if (pending) return;
+  if (barrierIsOpen()) { show("Gate busy", "Please wait"); return; }
   char uid[21];
-  rfidUidString(gate, uid);
-  commsSendScan(gate, uid);
-  askedAt[gate] = millis();
-  pending[gate] = true;
-  displayText("Checking...", "");
+  rfidUidString(uid);
+  commsSendScan(uid);
+  askedAt = millis();
+  pending = true;
+  show("Checking...", "");
 }
 
 static void handleReplies() {
-  uint8_t g; char v;
-  while (commsPollReply(g, v)) {
-    if (!pending[g]) continue;
-    pending[g] = false;
-    if (v == 'A')      grantAccess(g);
-    else if (v == 'D') denyAccess(g);
-    else               isAuthorized(g) ? grantAccess(g) : denyAccess(g);  // 'F'
+  char v;
+  while (commsPollReply(v)) {
+    if (!pending) continue;
+    pending = false;
+    if (v == 'A') grant();
+    else if (v == 'D') deny();
+    else isAuthorized() ? grant() : deny();          // 'F'
   }
-  // timeout fallback: the ESP32 never answered
-  for (uint8_t i = 0; i < 2; i++) {
-    if (pending[i] && millis() - askedAt[i] > AUTH_TIMEOUT_MS) {
-      pending[i] = false;
-      isAuthorized(i) ? grantAccess(i) : denyAccess(i);
-    }
+  if (pending && millis() - askedAt > AUTH_TIMEOUT_MS) {
+    pending = false;
+    isAuthorized() ? grant() : deny();
   }
 }
 
-void setup()
-{
-  // put your setup code here, to run once:
+void setup() {
   Serial.begin(9600);
   barrierInit();
   vehicleSensorInit();
-  I2CLCDInit();
   buzzerInit();
-  displayText("Welcome!", "");
+#if HAS_LCD
+  I2CLCDInit();
+#endif
+  show("Welcome!", "");
   rfidInit();
   commsInit();
 }
 
-void loop()
-{
-  // put your main code here, to run repeatedly:
+void loop() {
+  static bool wasAt = false, wasOpen = false;
+
   barrierUpdate();
   rfidUpdate();
-
-  static bool wasAtEntry = false;
-  static bool wasAtExit = false;
-  bool entryOpen = barrierIsOpen(GATE_ENTRY);
-  // bool exitOpen = barrierIsOpen(GATE_EXIT);
-  // 1. Card scans go to the ESP32 / CMS
-  if (rfidCardScanned(GATE_ENTRY)) handleScan(GATE_ENTRY);
-  if (rfidCardScanned(GATE_EXIT))  handleScan(GATE_EXIT);
-
-  // 2. Verdicts coming back (plus timeout feedback)
+  if (rfidCardScanned()) handleScan();
   handleReplies();
 
-  // 3. IR prompts and the gate-closed message (unchanged)
-  bool atEntry = vehicleAtGate(GATE_ENTRY);
-  bool atExit  = vehicleAtGate(GATE_EXIT);
+  bool at = vehicleAtGate();
+  bool open = barrierIsOpen();
+  if (at && !wasAt) show("Please tap", "your card.");
+  if (wasOpen && !open) show("Gate closed.", "Welcome!");
+  wasAt = at; wasOpen = open;
 
-  if (atEntry && !wasAtEntry) displayText("Please tap", "your card.");
-  if (atExit  && !wasAtExit)  displayText("Please tap", "your card.");
-
-  if (wasEntryOpen && !entryOpen) displayText("Gate closed.", "Welcome!");
-
-  wasAtEntry   = atEntry;
-  wasAtExit    = atExit;
-  wasEntryOpen = entryOpen;
-
-  delay(50);
+  delay(20);
 }
-
-// put function definitions here:
-bool isAuthorized(uint8_t gate)
-{
-  for (uint8_t i = 0; i < AUTH_UID_COUNT; i++)
-  {
-    if (rfidUidMatches(gate, AUTH_UIDS[i]))
-      return true;
-  }
-  return false;
-}
-
 // ---------------------------------------
 // Test Sketch
 
